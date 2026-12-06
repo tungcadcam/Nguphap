@@ -1,0 +1,1115 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <title>Flashcard Ngữ Pháp N1</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: #f2f4f8;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      padding: 20px;
+      color: #1c1e21;
+    }
+
+    .header {
+      margin-bottom: 16px;
+      text-align: center;
+    }
+
+    .header h1 {
+      font-size: 22px;
+      font-weight: 700;
+      color: #2c3e50;
+    }
+
+    .counter {
+      font-size: 14px;
+      color: #7f8c8d;
+      margin-top: 4px;
+    }
+
+    /* Vùng chứa thẻ 3D */
+    .scene {
+      width: 100%;
+      max-width: 360px;
+      height: 410px;
+      perspective: 1000px;
+      margin-bottom: 20px;
+    }
+
+    .card {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      transition: transform 0.5s cubic-bezier(0.4, 0.2, 0.2, 1);
+      transform-style: preserve-3d;
+      cursor: pointer;
+    }
+
+    .card.is-flipped {
+      transform: rotateY(180deg);
+    }
+
+    .card-face {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      background: #ffffff;
+      border-radius: 24px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      text-align: center;
+      overflow-y: auto;
+    }
+
+    .card-face-back {
+      transform: rotateY(180deg);
+      background: #ffffff;
+      border: 2px solid #3498db;
+      justify-content: flex-start;
+      padding-top: 28px;
+    }
+
+    /* Cỡ chữ mặt trước cho mẫu ngữ pháp */
+    .grammar-title {
+      font-size: 28px;
+      font-weight: 700;
+      color: #2c3e50;
+      line-height: 1.4;
+      word-break: keep-all;
+    }
+
+    .hint {
+      font-size: 13px;
+      color: #95a5a6;
+      position: absolute;
+      bottom: 20px;
+    }
+
+    /* Cỡ chữ mặt sau */
+    .usage-badge {
+      font-size: 13px;
+      color: #c0392b;
+      background-color: #fdedec;
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-weight: 600;
+      margin-bottom: 14px;
+      width: 100%;
+      line-height: 1.4;
+    }
+
+    .meaning {
+      font-size: 17px;
+      font-weight: 700;
+      color: #2c3e50;
+      margin-bottom: 16px;
+      line-height: 1.4;
+    }
+
+    .example {
+      font-size: 14.5px;
+      color: #444;
+      background: #f8f9fa;
+      padding: 12px 14px;
+      border-radius: 12px;
+      width: 100%;
+      line-height: 1.6;
+      text-align: left;
+      border-left: 4px solid #3498db;
+    }
+
+    /* Khu vực nút bấm */
+    .controls {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      width: 100%;
+      max-width: 360px;
+    }
+
+    button {
+      border: none;
+      border-radius: 14px;
+      padding: 14px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.1s, opacity 0.2s;
+    }
+
+    button:active {
+      transform: scale(0.96);
+    }
+
+    .btn-speak {
+      background-color: #e8f4fd;
+      color: #2980b9;
+      grid-column: span 2;
+    }
+
+    .btn-prev,
+    .btn-next {
+      background-color: #ecf0f1;
+      color: #2c3e50;
+    }
+
+    .btn-flip {
+      background-color: #2c3e50;
+      color: #ffffff;
+    }
+
+    .btn-random {
+      background-color: #27ae60;
+      color: #ffffff;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="header">
+    <h1>Ngữ Pháp JLPT N1</h1>
+    <div class="counter" id="counter">Mẫu 1 / 20</div>
+  </div>
+
+  <div class="scene">
+    <div class="card" id="flashcard" onclick="flipCard()">
+      <!-- Mặt trước -->
+      <div class="card-face card-face-front">
+        <div class="grammar-title" id="grammar-text">～あっての～</div>
+        <div class="hint">Chạm vào thẻ để xem cách dùng & ví dụ</div>
+      </div>
+
+      <!-- Mặt sau -->
+      <div class="card-face card-face-back">
+        <div class="usage-badge" id="usage-text">Danh từ + あっての + Danh từ</div>
+        <div class="meaning" id="meaning-text">Chính vì có A nên mới có B.</div>
+        <div class="example" id="example-text">どんなに有名でも、お客様あってのお店です。<br>(Cho dù nổi tiếng đến mấy, có khách hàng mới có nhà hàng.)</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="controls">
+    <button class="btn-speak" onclick="speakExample()">🔊 Đọc câu ví dụ</button>
+    <button class="btn-prev" onclick="prevCard()">⬅️ Trước</button>
+    <button class="btn-next" onclick="nextCard()">Tiếp ➡️</button>
+    <button class="btn-flip" onclick="flipCard()">🔄 Lật thẻ</button>
+    <button class="btn-random" onclick="nextRandomCard()">🔀 Ngẫu nhiên</button>
+  </div>
+
+  <script>
+    const n1GrammarList = [
+    [
+  {
+    grammar: "～口（ぐち）",
+    usage: "Danh từ chỉ địa điểm hoặc động từ hành động + 口",
+    meaning: "Cửa, lối, quầy hoặc nơi thực hiện một hoạt động nào đó.",
+    example: "東京駅の東口で3時に会いましょう。\n(Hãy gặp nhau lúc 3 giờ ở cửa phía Đông ga Tokyo.)"
+  },
+  {
+    grammar: "～中（ちゅう）",
+    usage: "Danh từ chỉ thời gian hoặc thời kỳ + 中",
+    meaning: "Trong suốt khoảng thời gian đó, trong thời gian đang diễn ra.",
+    example: "日曜日は一日中寝ていた。\n(Chủ nhật tôi đã ngủ suốt cả ngày.)"
+  },
+  {
+    grammar: "～って／～て",
+    usage: "Mệnh đề hoặc câu trích dẫn + って／っていう",
+    meaning: "Có nghĩa là..., người ta nói rằng... Dùng trong văn nói để trích dẫn hoặc giải thích nội dung.",
+    example: "使用禁止は使うなっていう意味です。\n(Cấm sử dụng có nghĩa là không được dùng.)"
+  },
+  {
+    grammar: "V-ればいい",
+    usage: "Động từ thể điều kiện ば + いい",
+    meaning: "Chỉ cần làm V là được; nên làm V thì tốt.",
+    example: "駅員のいる窓口で買えばいいです。\n(Bạn chỉ cần mua ở quầy có nhân viên nhà ga là được.)"
+  },
+  {
+    grammar: "～というのは、～っていうことだ",
+    usage: "Từ hoặc cụm từ + というのは + nội dung giải thích",
+    meaning: "A có nghĩa là B; dùng để giải thích ý nghĩa của một từ hoặc một khái niệm.",
+    example: "立ち入り禁止というのは、入ってはいけないということです。\n(Cấm vào có nghĩa là không được phép đi vào.)"
+  },
+  {
+    grammar: "外来語（がいらいご）",
+    usage: "Từ có nguồn gốc từ ngôn ngữ nước ngoài, thường được viết bằng Katakana.",
+    meaning: "Từ ngoại lai, từ vay mượn từ ngôn ngữ nước ngoài.",
+    example: "ホテルに泊まります。\n(Tôi ở khách sạn.)"
+  },
+  {
+    grammar: "Nのことだ",
+    usage: "Danh từ + のことだ",
+    meaning: "Nói về..., có nghĩa là... Dùng để giải thích hoặc diễn đạt nội dung liên quan đến một danh từ.",
+    example: "マニュアルというのは、どういう意味ですか。\n(Manual có nghĩa là gì?)\n説明書のことです。\n(Đó là sách hướng dẫn.)"
+  },
+  {
+    grammar: "Nによって違う",
+    usage: "Danh từ + によって + 違う",
+    meaning: "Khác nhau tùy theo A; phụ thuộc vào A.",
+    example: "タイ料理は辛いですね。\n(Ẩm thực Thái Lan cay nhỉ.)\nええ、でも、地方によってかなり違います。\n(Vâng, nhưng tùy từng địa phương mà có sự khác biệt khá lớn.)"
+  },
+{
+  grammar: "～ほど",
+  usage: "Danh từ / Số lượng + ほど",
+  meaning: "Khoảng..., chừng..., độ... Dùng để biểu thị số lượng hoặc thời gian ước chừng.",
+  example: "電車の事故があって、会社に30分ほど遅れそうです。\n(Vì có tai nạn tàu điện nên có lẽ tôi sẽ đến công ty muộn khoảng 30 phút.)"
+},
+{
+  grammar: "V-(ます)そうだ",
+  usage: "Động từ bỏ ます + そうだ",
+  meaning: "Có vẻ sắp..., trông có vẻ..., có khả năng sẽ... Dùng để dự đoán trạng thái hoặc sự việc sắp xảy ra dựa trên những gì quan sát được.",
+  example: "寒くて、風邪をひきそうだ。\n(Trời lạnh quá, có vẻ tôi sắp bị cảm.)\n\n発表の準備は大変でしたが、やっと終わりそうです。\n(Việc chuẩn bị bài phát biểu rất vất vả, nhưng cuối cùng cũng sắp xong.)"
+},
+{
+  grammar: "～でしょうか",
+  usage: "Động từ / Tính từ / Danh từ + でしょうか",
+  meaning: "Liệu có phải... không? Có... không nhỉ? Đây là cách hỏi lịch sự, thường mang ý suy đoán hoặc muốn xác nhận thông tin.",
+  example: "土曜日センターでパーティーがあるでしょうか。\n(Thứ bảy này có tiệc ở trung tâm phải không?)\n\n部長は、何時ごろお帰りになるでしょうか。\n(Ông trưởng phòng khoảng mấy giờ sẽ về ạ?)"
+},
+{
+  grammar: "あいにく",
+  usage: "あいにく + Câu diễn đạt tình huống không thuận lợi",
+  meaning: "Đáng tiếc, không may là... Dùng khi tình huống không diễn ra thuận lợi như mong muốn, thường để thông báo hoặc từ chối một cách lịch sự.",
+  example: "あいにく今晩はちょっと都合が悪くて……。\n(Đáng tiếc là tối nay tôi hơi không tiện...)"
+},
+{
+  grammar: "～と伝えていただきたい",
+  usage: "Câu thông báo + と伝えていただきたいんですが",
+  meaning: "Tôi muốn nhờ anh/chị nhắn lại rằng... Đây là cách nói lịch sự khi muốn nhờ người khác chuyển lời.",
+  example: "明日10時から会議があると伝えていただきたいんですが……。\n(Xin nhờ anh/chị nhắn giúp là ngày mai có cuộc họp từ 10 giờ...)"
+},{
+  grammar: "～ということですね",
+  usage: "Câu thông tin + ということですね",
+  meaning: "Có nghĩa là..., tức là... phải không? Dùng để xác nhận lại điều vừa nghe hoặc nội dung mà người đối thoại đã nói.",
+  example: "今度の木曜日に修了式で東京へいらっしゃるということですね。\n(Nghĩa là vào thứ Năm tuần này anh/chị sẽ đến Tokyo dự lễ bế giảng, phải không?)"
+},
+{
+  grammar: "～だけでなく、～も",
+  usage: "Danh từ + だけでなく、Danh từ + も",
+  meaning: "Không chỉ A mà còn B. Dùng để bổ sung thêm một đối tượng hoặc sự việc bên cạnh A.",
+  example: "日本の車だけでなく、外国のものも展示されています。\n(Không chỉ xe hơi Nhật Bản mà xe của nước ngoài cũng được trưng bày.)\n\n社員だけでなく、家族もスキー旅行に参加できます。\n(Không chỉ nhân viên mà gia đình cũng có thể tham gia chuyến du lịch trượt tuyết.)"
+},
+{
+  grammar: "もしV-るなら",
+  usage: "もし + Động từ thể từ điển + なら",
+  meaning: "Nếu..., nếu như... Dùng để đưa ra giả định hoặc điều kiện, thường đi kèm với ý định, đề xuất hay quyết định của người nói.",
+  example: "もしモーターショーに行かれるなら、待ち合わせ場所と時間を決めたいと思います。\n(Nếu anh/chị đi xem triển lãm ô tô thì tôi muốn quyết định địa điểm và thời gian gặp nhau.)"
+},
+{
+  grammar: "V-ましたら／V-ますので",
+  usage: "Động từ thể lịch sự quá khứ ましたら / Động từ thể lịch sự ますので",
+  meaning: "V-ましたら: Nếu/khi...; V-ますので: Vì/do... nên... Dùng trong cách nói lịch sự, thường gặp khi thông báo, giải thích lý do hoặc sắp xếp công việc.",
+  example: "主人が帰りましたら、そのように伝えておきます。\n(Khi chồng tôi về, tôi sẽ nhắn lại như vậy.)\n\n2月に大阪へ出張しますので、その時またお会いしましょう。\n(Vì tháng 2 tôi sẽ đi công tác ở Osaka nên lúc đó chúng ta lại gặp nhau nhé.)"
+},
+{
+  grammar: "縮約形（しゅくやくけい）",
+  usage: "Một số dạng rút gọn: V-てしまう → V-ちゃう／V-じゃう; V-ておく → V-とく; V-ている → V-てる",
+  meaning: "Thể rút gọn trong giao tiếp thân mật, thường dùng trong hội thoại không trang trọng.",
+  example: "終わってしまう → 終わっちゃう\n(Xong mất rồi.)\n\n読んでしまった → 読んじゃった\n(Đọc mất rồi.)\n\n送っておく → 送っとく\n(Gửi trước nhé.)\n\n待っていてください → 待っててください\n(Hãy chờ nhé.)"
+},
+{
+  grammar: "Vてほしい",
+  usage: "Người thực hiện hành động + に + Vてほしい",
+  meaning: "Muốn ai đó làm việc gì cho mình; biểu thị mong muốn hoặc yêu cầu của người nói.",
+  example: "資料をコピーしてほしいんだけど……。\n(Tôi muốn nhờ bạn photo tài liệu này giùm.)\n\nすみません。会議の準備を手伝ってほしいんですが……。\n(Xin lỗi, tôi muốn nhờ bạn giúp chuẩn bị cuộc họp...)"
+},
+{
+  grammar: "～ことになる／～ことにする",
+  usage: "Vる + ことになる／Vる + ことにする",
+  meaning: "～ことになる: Một việc được quyết định do nguyên nhân hoặc hoàn cảnh bên ngoài. ～ことにする: Người nói tự quyết định làm việc gì.",
+  example: "4月から大阪支社へ転勤することになりました。\n(Từ tháng 4, tôi sẽ được chuyển công tác đến chi nhánh Osaka.)\n\nいろいろ考えましたが、やっぱり会社を辞めることにしました。\n(Tôi đã suy nghĩ nhiều, nhưng cuối cùng vẫn quyết định nghỉ việc.)"
+},
+{
+  grammar: "省略（しょうりゃく）",
+  usage: "Lược bỏ một phần câu khi ngữ cảnh đã đủ để người nghe hiểu.",
+  meaning: "Giản lược từ ngữ hoặc một phần câu trong hội thoại. Thường dùng khi nói chuyện thân mật hoặc khi nội dung đã rõ.",
+  example: "スポーツセンターへ行きたいんですが……。\n(Tôi muốn đi đến trung tâm thể thao...) \n\nこのレポート、間違いがあったら、直していただきたいんですが……。\n(Nếu bản báo cáo này có chỗ sai, xin hãy sửa giúp tôi...)"
+},
+{
+  grammar: "～ものですから、～",
+  usage: "Động từ / Tính từ い thể thông thường + ものですから; Tính từ な / Danh từ + なものですから",
+  meaning: "Vì..., bởi vì... Dùng để nêu lý do, nguyên nhân; đôi khi dùng để giải thích hoặc biện minh cho một tình huống.",
+  example: "学生時代に中国語を勉強したんですが、ずっと使っていないものですから、もうすっかり忘れてしまって……。\n(Thời học sinh tôi có học tiếng Trung, nhưng vì lâu rồi không sử dụng nên đã quên hết...)"
+},
+{
+  grammar: "Vていただけないでしょうか",
+  usage: "Vて + いただけないでしょうか",
+  meaning: "Xin anh/chị vui lòng làm giúp tôi việc gì được không? Cách nhờ vả rất lịch sự, thường dùng khi chưa biết đối phương có thể chấp nhận lời nhờ hay không.",
+  example: "ちょっと韓国語を教えていただけないでしょうか。\n(Xin làm ơn dạy cho tôi một chút tiếng Hàn Quốc được không ạ?)"
+},
+{
+  grammar: "Vるだけでいい",
+  usage: "Động từ thể từ điển + だけでいい",
+  meaning: "Chỉ cần làm V là được; không cần làm thêm điều gì khác.",
+  example: "ただこのボタンを押すだけでいいんですよ。\n(Chỉ cần nhấn cái nút này là được.)\n\nただ中国語の文章を読んでもらうだけでいいんです。\n(Chỉ cần nhờ đọc giúp bài văn tiếng Trung là được.)"
+},
+{
+  grammar: "助詞の変化（が → の）",
+  usage: "Trong một số mệnh đề bổ nghĩa cho danh từ, が có thể chuyển thành の.",
+  meaning: "Sự thay đổi trợ từ が thành の trong một số cấu trúc bổ nghĩa cho danh từ.",
+  example: "これは私のが撮った写真です。\n(Đây là tấm hình do tôi chụp.)\n\nこれは私の撮った写真です。\n(Đây là tấm hình do tôi chụp.)"
+},
+{
+  grammar: "助詞「は」",
+  usage: "Danh từ + は; trong một số trường hợp, は thay thế các trợ từ が／を để nêu chủ đề hoặc tạo sự đối chiếu.",
+  meaning: "Trợ từ は dùng để nêu chủ đề câu hoặc nhấn mạnh sự đối chiếu với nội dung khác.",
+  example: "レポートはまだ書いていません。\n(Riêng báo cáo thì tôi vẫn chưa viết.)\n\n中国からは衣料品などを輸入しています。\n(Từ Trung Quốc thì chúng tôi nhập khẩu quần áo và những mặt hàng tương tự.)"
+},
+{
+  grammar: "運用中止",
+  usage: "Vて + Vて; dùng thể て của động từ để nối các câu hoặc hành động.",
+  meaning: "Liên kết các câu bằng thể て. Cách nối này thường dùng trong văn nói và văn viết; thể hiện các hành động hoặc sự việc có liên quan.",
+  example: "いろいろお世話になり、ありがとうございました。\n(Cảm ơn vì đã giúp đỡ tôi rất nhiều.)\n\n多くの人に話を聞き、意見をまとめた。\n(Tôi đã nghe ý kiến của nhiều người và tổng hợp lại.)"
+},
+{
+  grammar: "助詞「に」の使い方",
+  usage: "Danh từ + に",
+  meaning: "Trợ từ に biểu thị đối tượng mà hành động hướng tới; trong ngữ cảnh phù hợp có thể mang ý nghĩa đối với, với.",
+  example: "ちょっとお願いがあるんですが……。\n(Tôi có chút việc muốn nhờ anh/chị...)\n\nはい、私にできることでしたら、何でもおっしゃってください。\n(Vâng, nếu là việc tôi có thể làm được thì xin cứ nói.)"
+},
+{
+  grammar: "文脈指示（ぶんみゃくしじ）",
+  usage: "これ／それ／あれ／その／あの",
+  meaning: "Dùng để chỉ người, sự vật hoặc nội dung đã được nhắc đến hay người nói và người nghe cùng biết trong ngữ cảnh.",
+  example: "あ、あれ、僕のところに案内状とパンフレットが来てるよ。\n(À, chuyện đó à. Thiệp mời và tờ giới thiệu đã được gửi đến chỗ tôi rồi.)"
+},
+{
+  grammar: "Nのところ",
+  usage: "Danh từ chỉ người / địa điểm + のところ",
+  meaning: "Chỗ của ai đó; nơi ở hoặc nơi làm việc của ai đó; khu vực xung quanh một địa điểm.",
+  example: "僕のところにも案内状とパンフレットが来てるよ。\n(Chỗ tôi cũng nhận được thiệp mời và tờ giới thiệu.)\n\n新宿駅の西口のところで待っています。\n(Tôi đang đợi ở khu vực cửa Tây ga Shinjuku.)"
+},
+{
+  grammar: "V-させていただきたい",
+  usage: "Động từ thể sai khiến + いただきたい",
+  meaning: "Xin phép được làm việc gì đó. Cách nói khiêm nhường, lịch sự, thường dùng khi muốn xin phép hoặc đề nghị được thực hiện một hành động.",
+  example: "パソコンフェアに行かせていただきたいんですが……。\n(Tôi muốn xin phép được đi hội chợ máy vi tính...)"
+},
+{
+  grammar: "V-(ます)なさい",
+  usage: "Động từ bỏ ます + なさい",
+  meaning: "Hãy làm V. Cách nói chỉ thị hoặc khuyên bảo, thường dùng khi người trên nói với người dưới, cha mẹ nói với con hoặc giáo viên nói với học sinh.",
+  example: "もう12時だから、早く寝なさい。\n(Đã 12 giờ rồi, ngủ mau đi.)\n\n木村君、調子が悪いなら、今日は早く帰りなさい。\n(Kimura, nếu trong người không khỏe thì hôm nay về sớm đi.)"
+},
+{
+  grammar: "～の？／～んですか",
+  usage: "Động từ / Tính từ thể thông thường + の？; thể lịch sự + んですか",
+  meaning: "Cách hỏi để tìm hiểu nguyên nhân, tình huống hoặc xác nhận thông tin. ～の？ thường dùng trong hội thoại thân mật; ～んですか lịch sự hơn.",
+  example: "馬さん、どうしたの？\n(Anh Mã, có chuyện gì vậy?)\n\n李さん、ゆうべ何時に帰って来たの？\n(Anh Lý, tối hôm qua anh về lúc mấy giờ?)"
+},
+{
+  grammar: "Vてくる",
+  usage: "Động từ thể て + くる",
+  meaning: "Diễn tả một trạng thái hoặc sự thay đổi bắt đầu xuất hiện và tiến đến thời điểm hiện tại.",
+  example: "このごろ寒くなってきたね。\n(Gần đây trời trở nên lạnh rồi nhỉ.)\n\nやっと日本の生活に慣れてきました。\n(Cuối cùng tôi cũng đã quen với cuộc sống ở Nhật.)"
+},
+{
+  grammar: "～がする",
+  usage: "Danh từ chỉ cảm giác / âm thanh / mùi vị + がする",
+  meaning: "Cảm thấy, nghe thấy, ngửi thấy hoặc có cảm giác về một điều gì đó.",
+  example: "風邪をひいたみたいだ。寒気がする。\n(Hình như tôi bị cảm rồi. Tôi cảm thấy ớn lạnh.)\n\nすみません。ちょっと車を止めていただけませんか。吐き気がするんです。\n(Xin lỗi, có thể dừng xe một chút được không? Tôi cảm thấy buồn nôn.)"
+},
+{
+  grammar: "～である",
+  usage: "Danh từ / Tính từ な + である",
+  meaning: "Dạng văn viết, mang tính trang trọng và khách quan hơn ～だ. Thường dùng trong báo cáo, bài viết và văn bản giải thích.",
+  example: "海外協力の仕事には、生きた英語の会話力が不可欠である。\n(Đối với công việc hợp tác ở nước ngoài, năng lực giao tiếp tiếng Anh thực tế là điều không thể thiếu.)"
+},
+{
+  grammar: "～かな",
+  usage: "Động từ / Tính từ thể thông thường + かな",
+  meaning: "Biểu thị sự tự hỏi, phỏng đoán hoặc không chắc chắn của người nói.",
+  example: "風邪かな。寒気がする……。\n(Hình như bị cảm rồi thì phải. Tôi thấy ớn lạnh...)"
+},
+{
+  grammar: "終助詞（しゅうじょし）",
+  usage: "Các trợ từ cuối câu như よ／ね／よね／な／かな／かしら",
+  meaning: "Các trợ từ cuối câu biểu thị tình cảm, thái độ, sự xác nhận, phán đoán hoặc mong muốn của người nói.",
+  example: "この漢字はこう書くんですよ。\n(Kanji này được viết như thế này đấy.)\n\n山田さんに明日こちらへ何と言うと伝えていただきたいんですが。\n(Tôi muốn nhờ anh/chị nhắn với anh Yamada ngày mai đến đây...)"
+},
+{
+  grammar: "確か～たよね",
+  usage: "確か + Động từ thể quá khứ + よね",
+  meaning: "Nếu tôi nhớ không nhầm thì..., phải không? Dùng để xác nhận lại ký ức hoặc thông tin mà người nói không hoàn toàn chắc chắn.",
+  example: "李さん、確かサッカー好きだったよね。\n(Anh Lý, nếu tôi nhớ không nhầm thì anh thích bóng đá mà nhỉ?)\n\n神戸の地震は確か1995年だったよね。\n(Trận động đất ở Kobe hình như là năm 1995 phải không?)"
+},
+{
+  grammar: "～んだけど、一緒にどうかなと思って",
+  usage: "Câu nêu tình huống + んだけど、一緒にどうかなと思って",
+  meaning: "Cách mở lời khi muốn mời hoặc rủ người khác làm gì cùng mình, thường dùng để nói nhẹ nhàng và tránh áp đặt.",
+  example: "野球の切符があるんだけど、一緒にどう？\n(Tôi có vé xem bóng chày, cùng đi không?)\n\n来週スキーに行くんだけど、李さんも一緒にどうかなと思って……。\n(Tuần sau tôi đi trượt tuyết, muốn hỏi xem anh Lý có muốn đi cùng không...)"
+},
+{
+  grammar: "Nでも（一緒に）どうですか",
+  usage: "Danh từ + でも + どうですか",
+  meaning: "Đưa ra một gợi ý hoặc lựa chọn để người nghe cân nhắc; cách mời nhẹ nhàng, lịch sự.",
+  example: "これから食事でも一緒にどうですか。\n(Bây giờ anh/chị có muốn đi ăn cùng tôi không?)"
+},
+{
+  grammar: "V-(ます)たがる／欲しがる",
+  usage: "Động từ bỏ ます + たがる; Danh từ + を + 欲しがる",
+  meaning: "Diễn tả mong muốn hoặc tình cảm của người thứ ba. Không dùng trực tiếp như ～たい để nói mong muốn của bản thân.",
+  example: "子供達も李さんにとても会いたがっています。\n(Bọn trẻ cũng rất muốn gặp anh Lý.)\n\n子供はいつも新しいおもちゃを欲しがっています。\n(Trẻ con lúc nào cũng muốn có đồ chơi mới.)"
+},
+{
+  grammar: "せっかく～のに",
+  usage: "せっかく + Câu thể thông thường + のに",
+  meaning: "Đã mất công, đã cố gắng làm gì đó, vậy mà kết quả lại không như mong đợi. Biểu thị sự tiếc nuối hoặc thất vọng.",
+  example: "せっかく作ったのに、パソコンの操作を間違えて全部消えてしまった。\n(Đã mất công làm xong chương trình rồi, vậy mà thao tác máy tính sai nên bị xóa hết.)"
+},
+{
+  grammar: "V-られた（可能）らしいと思っている",
+  usage: "Động từ thể khả năng + らしいと思っている",
+  meaning: "Diễn tả suy nghĩ hoặc phỏng đoán rằng có thể làm được việc gì đó.",
+  example: "2月に大阪へ参りますので、その時にお会いできたらと思っております。\n(Tháng 2 tôi sẽ đến Osaka, nên tôi hy vọng lúc đó có thể gặp được anh/chị.)"
+},
+{
+  grammar: "～のは",
+  usage: "Động từ / Tính từ / Danh từ + のは",
+  meaning: "Danh từ hóa một nội dung rồi đưa nội dung đó lên làm chủ đề hoặc nhấn mạnh một thông tin cụ thể.",
+  example: "私は今上海に住んでいます。でも、生まれたのは上海から5時間ぐらいの小さな町です。\n(Hiện nay tôi sống ở Thượng Hải. Nhưng nơi tôi sinh ra là một thành phố nhỏ cách Thượng Hải khoảng 5 tiếng.)"
+},
+{
+  grammar: "～で",
+  usage: "Câu nói trước + で + câu tiếp theo",
+  meaning: "Dùng để chuyển tiếp, tiếp nhận câu chuyện trước đó rồi tiếp tục câu chuyện hoặc hỏi thêm thông tin.",
+  example: "今は上海に住んでいますが、生まれたのは別の小さな町です。\n(Hiện nay tôi sống ở Thượng Hải, nhưng nơi tôi sinh ra là một thị trấn nhỏ khác.)\n\nそうですか。で、いつ上海に移られたんですか。\n(Vậy à. Thế anh đã chuyển đến Thượng Hải từ khi nào?)"
+},
+{
+  grammar: "Nって、～けど、～ね",
+  usage: "Danh từ + って + câu; ～けど／～ね",
+  meaning: "Cách nói thân mật để đưa một chủ đề ra rồi trình bày cảm nhận, giải thích hoặc hỏi ý kiến người nghe.",
+  example: "上海って、テレビで見たんですけど、随分活気のある町ですね。\n(Thượng Hải, tôi đã xem trên tivi rồi, đúng là một thành phố rất sôi động nhỉ.)"
+},
+{
+  grammar: "～みたいに／～みたいな",
+  usage: "Danh từ + みたいに + động từ / tính từ; Danh từ + みたいな + danh từ",
+  meaning: "Giống như..., có vẻ như... Dùng để so sánh hoặc đưa ra ví dụ tương tự trong hội thoại.",
+  example: "李さんは日本語が上手ですね。私も李さんみたいになりたい。\n(Anh Lý giỏi tiếng Nhật thật đấy. Tôi cũng muốn được như anh Lý.)\n\n向こうに人が集まっている。事故があったみたいだ。\n(Đằng kia có người tập trung đông. Hình như đã xảy ra tai nạn.)"
+},
+{
+  grammar: "Vて来る",
+  usage: "Động từ thể て + 来る",
+  meaning: "Diễn tả sự chuyển động hướng về phía người nói hoặc sự thay đổi bắt đầu từ trước và tiến đến hiện tại.",
+  example: "こちらへ歩いて来る人は、山田さんじゃないですか。\n(Người đang đi bộ đến phía này có phải là anh Yamada không?)\n\n私は先月アメリカから帰って来ました。\n(Tháng trước tôi đã trở về từ Mỹ.)"
+},
+{
+  grammar: "Nを通して",
+  usage: "Danh từ + を通して",
+  meaning: "Thông qua..., qua... Dùng để chỉ phương tiện, hoạt động hoặc đối tượng trung gian để thực hiện hay trải nghiệm một việc gì đó.",
+  example: "工場見学を通して、日本の進んだ工場管理のしかたを知ることができた。\n(Thông qua việc tham quan nhà máy, tôi đã biết được cách quản lý nhà máy tiên tiến của Nhật Bản.)\n\n子供は遊びを通して、いろいろなことを身に付けます。\n(Trẻ con học hỏi được nhiều điều thông qua vui chơi.)"
+},
+{
+  grammar: "N（場所）に",
+  usage: "Danh từ chỉ địa điểm + に + động từ chỉ hướng di chuyển",
+  meaning: "Trợ từ に dùng với những động từ chỉ hướng di chuyển như 行く、来る、帰る, biểu thị điểm đến.",
+  example: "来週、出張で京都へ行きます。\n(Tuần sau tôi sẽ đi công tác ở Kyoto.)"
+},
+{
+  grammar: "おV-(ます)ください",
+  usage: "お + Động từ bỏ ます + ください",
+  meaning: "Xin hãy làm V. Cách nói kính ngữ lịch sự, thường dùng khi hướng dẫn hoặc yêu cầu người khác làm gì.",
+  example: "どうぞお入りください。\n(Xin mời vào.)\n\n急行列車に御乗車の方は、3番線へお急ぎください。\n(Quý khách đi tàu tốc hành xin vui lòng nhanh chóng đến đường ray số 3.)"
+},
+{
+  grammar: "そのうち～",
+  usage: "そのうち + câu",
+  meaning: "Trong khoảng thời gian không lâu kể từ hiện tại; rồi sẽ, sớm muộn gì.",
+  example: "そのうち、雨が降ってくると思いますよ。\n(Tôi nghĩ rằng chẳng bao lâu nữa trời sẽ mưa.)"
+},
+{
+  grammar: "擬態語①（ぎたいご）",
+  usage: "Các từ tượng hình như ずきんとする、すぎすぎする、がんがんする、ひりひりする",
+  meaning: "Từ mô phỏng trạng thái, cảm giác hoặc tình trạng của sự vật, cơ thể; không nhất thiết mô phỏng âm thanh.",
+  example: "歩くと、けがをした足がずきんと痛む。\n(Khi đi bộ, chân bị thương đau nhói lên.)\n\nゆうべは歯がずきずきして寝られなかった。\n(Tối qua răng đau nhức liên tục nên tôi không ngủ được.)"
+},
+{
+  grammar: "念のため",
+  usage: "念のため + câu",
+  meaning: "Để chắc chắn, đề phòng trường hợp không mong muốn xảy ra; chuẩn bị trước để tránh rắc rối.",
+  example: "骨には異常ないと思いますが、念のためレントゲンを撮りましょう。\n(Tôi nghĩ xương không có vấn đề gì, nhưng để chắc chắn thì hãy chụp X-quang nhé.)"
+},
+{
+  grammar: "～（時間）する",
+  usage: "Khoảng thời gian + する",
+  meaning: "Biểu thị khoảng thời gian trôi qua hoặc thời gian cần thiết để một việc xảy ra.",
+  example: "2、3日したら、熱が下がりました。\n(Sau 2–3 ngày thì cơn sốt đã hạ.)\n\n5、6分すると、山田さんが来た。\n(Sau khoảng 5–6 phút thì anh Yamada đến.)"
+},
+{
+  grammar: "～ずつ",
+  usage: "Số lượng / đơn vị + ずつ",
+  meaning: "Mỗi..., từng... một. Dùng để phân chia số lượng hoặc hành động theo từng phần bằng nhau.",
+  example: "青い薬剤は毎食後1錠ずつ、白いカプセルは毎食前2カプセルずつ飲んでください。\n(Thuốc viên màu xanh uống mỗi bữa một viên, viên nang màu trắng uống mỗi bữa hai viên.)"
+},
+{
+  grammar: "～場合",
+  usage: "Danh từ + の場合; Động từ / Tính từ thể thông thường + 場合",
+  meaning: "Trường hợp, tình huống. Dùng để nói về điều kiện hoặc hoàn cảnh có thể xảy ra.",
+  example: "会議室を使う場合は、必ず許可をもらってください。\n(Trường hợp sử dụng phòng họp thì nhất định phải xin phép.)\n\n書類を印刷する場合は、ここをクリックします。\n(Trong trường hợp in tài liệu thì nhấn vào đây.)"
+},
+{
+  grammar: "おV-(ます)ですか",
+  usage: "お + Động từ bỏ ます + ですか",
+  meaning: "Cách hỏi kính trọng, dùng để hỏi về hành động của người đối diện hoặc người được kính trọng.",
+  example: "社長は何時ごろお帰りですか。\n(Thưa ngài giám đốc, mấy giờ thì ngài sẽ về ạ?)\n\n部長がお待ちです。\n(Ngài trưởng phòng đang chờ ạ.)"
+},
+{
+  grammar: "Nなんか",
+  usage: "Danh từ + なんか",
+  meaning: "Cách nói thân mật để đưa ra ví dụ hoặc nhắc đến một sự vật trong số nhiều sự vật. Tùy ngữ cảnh có thể biểu thị sự khiêm tốn hoặc xem nhẹ.",
+  example: "誕生日のプレゼントには、このシャツなんかいいと思いますよ。\n(Tôi nghĩ chiếc áo sơ mi này làm quà sinh nhật cũng khá phù hợp đấy.)\n\nテレビなんか見てないで、少しは勉強しなさい。\n(Đừng có xem tivi nữa, hãy học hành một chút đi.)"
+},
+{
+  grammar: "V-たら、V-た",
+  usage: "Động từ thể たら + câu kể ở thể quá khứ",
+  meaning: "Diễn tả một sự việc xảy ra khi hành động trước đó đang hoặc vừa diễn ra; thường dùng khi kể lại một phát hiện hoặc tình huống bất ngờ.",
+  example: "ドアを開けたら、知らない人が立っていた。\n(Khi mở cửa ra thì có một người lạ đang đứng đó.)\n\n御飯を食べたら、急におなかが痛くなった。\n(Sau khi ăn cơm, tự nhiên tôi bị đau bụng.)"
+},
+{
+  grammar: "Vるように言う",
+  usage: "Động từ thể từ điển + ように言う",
+  meaning: "Truyền đạt lời dặn, yêu cầu hoặc chỉ thị của người khác một cách gián tiếp.",
+  example: "店の人に領収書を持って来るように言われた。\n(Tôi được nhân viên cửa hàng dặn mang biên lai đến.)\n\n課長は本社に資料を送るように言われました。\n(Trưởng phòng được yêu cầu gửi tài liệu đến trụ sở chính.)"
+},
+{
+  grammar: "Nとして",
+  usage: "Danh từ + として",
+  meaning: "Với tư cách là, trong vai trò là, với chức năng là.",
+  example: "李さんは自動車の会社でエンジニアとして働いている。\n(Anh Lý làm việc với tư cách là một kỹ sư tại công ty ô tô.)\n\n李さんは研究生として2年前に日本へ来たことがある。\n(Anh Lý đã đến Nhật cách đây 2 năm với tư cách là nghiên cứu sinh.)"
+},
+{
+  grammar: "V-られる（受身）N",
+  usage: "Động từ thể bị động + danh từ",
+  meaning: "Dùng thể bị động để bổ nghĩa cho danh từ, diễn tả người hoặc vật chịu tác động của hành động.",
+  example: "今晩港で開かれているモーターショーに一緒に行きませんか。\n(Tối nay chúng ta cùng đi triển lãm ô tô đang được tổ chức ở cảng nhé?)"
+},
+{
+  grammar: "V-られる／V-られない（受身）＋と",
+  usage: "Động từ thể bị động + と",
+  meaning: "Diễn tả một tình huống hoặc kết quả được dự đoán khi một hành động xảy ra hoặc không xảy ra.",
+  example: "人から言われないと、自分の悪い点はなかなか分からない。\n(Nếu không được người khác nói cho thì khó mà nhận ra điểm xấu của bản thân.)"
+},
+{
+  grammar: "V-たところで",
+  usage: "Động từ thể た + ところで",
+  meaning: "Diễn tả thời điểm hoặc tình huống ngay sau khi một hành động xảy ra; trong một số ngữ cảnh biểu thị kết quả tiếp theo.",
+  example: "あの角を曲がったところで、駅があります。\n(Qua khỏi góc phố đó một chút thì sẽ có nhà ga.)\n\nお風呂から出たところで、電話がかかってきた。\n(Vừa ra khỏi phòng tắm thì có điện thoại gọi đến.)"
+},
+{
+  grammar: "NというN",
+  usage: "Danh từ + という + danh từ",
+  meaning: "Danh từ có tên là..., gọi là... Dùng để giới thiệu tên người, địa điểm, sự vật hoặc giải thích một khái niệm.",
+  example: "その道は桜通りという商店街になっています。\n(Con đường đó là khu phố buôn bán có tên là Sakura.)\n\nトムヤムクンというタイ料理を食べたことがありますか。\n(Bạn đã từng ăn món Thái tên là Tom Yum Kung bao giờ chưa?)"
+},
+{
+  grammar: "V-るには",
+  usage: "Động từ thể từ điển + には",
+  meaning: "Để thực hiện một việc gì đó thì cần điều kiện, phương pháp hoặc cách làm nào.",
+  example: "図書館から本を借りるにはどうすればいいですか。\n(Để mượn sách từ thư viện thì phải làm thế nào?)\n\n研修の予定を変えるには部長の許可が必要だ。\n(Để thay đổi lịch đào tạo thì cần có sự cho phép của trưởng phòng.)"
+},
+{
+  grammar: "名詞止め（めいしどめ）",
+  usage: "Kết thúc câu bằng danh từ thay vì động từ hoặc tính từ.",
+  meaning: "Cách kết thúc câu bằng danh từ, thường gặp trong tiêu đề, biển báo, hướng dẫn, ghi chú hoặc văn phong ngắn gọn.",
+  example: "横浜駅西口すぐ右。\n(Rẽ phải ngay ở cửa Tây ga Yokohama.)\n\n信号右折。\n(Rẽ phải ở đèn tín hiệu.)"
+},
+{
+  grammar: "動詞の名詞化",
+  usage: "Động từ thể từ điển + こと／の; một số động từ có thể chuyển thành danh từ.",
+  meaning: "Biến động từ thành danh từ để diễn tả hành động hoặc sự việc như một đối tượng.",
+  example: "会社まで電車で行くと、2回乗り換えなければならない。\n(Nếu đi tàu điện đến công ty thì phải chuyển tàu hai lần.)\n\n社員旅行の申し込みは金曜日までです。\n(Đăng ký du lịch nhân viên hạn đến thứ Sáu.)"
+},
+{
+  grammar: "始めにVてから、V-れば",
+  usage: "始めに + Vてから、V-れば",
+  meaning: "Diễn tả trình tự thực hiện các thao tác: trước tiên làm một việc, sau đó mới thực hiện việc tiếp theo.",
+  example: "始めにここにお金を入れてから、ボタンを押せば、コーヒーが出ます。\n(Đầu tiên bỏ tiền vào đây, sau đó nhấn nút thì cà phê sẽ chảy ra.)"
+},
+{
+  grammar: "形容詞の副詞化",
+  usage: "Tính từ い: ～い → ～く; Tính từ な: ～な → ～に",
+  meaning: "Chuyển tính từ thành phó từ để bổ nghĩa cho động từ, diễn tả hành động được thực hiện như thế nào.",
+  example: "皮を薄く伸ばす。\n(Kéo mỏng phần da ra.)\n\n部屋をきれいに掃除する。\n(Dọn dẹp phòng sạch sẽ.)\n\nやり方を簡単に説明する。\n(Giải thích cách làm một cách đơn giản.)"
+},
+{
+  grammar: "擬態語②（ぎたいご）",
+  usage: "Các từ như さっと、きゅっと、ぐるりと、ふわっと、こんがりと",
+  meaning: "Từ tượng hình mô tả trạng thái, cách thức hoặc mức độ diễn ra của hành động và sự vật.",
+  example: "材料をさっと混ぜてください。\n(Hãy trộn nguyên liệu thật nhanh.)\n\n野菜をきゅっと絞った。\n(Đã vắt rau thật chặt.)\n\n公園の周りをぐるりと走った。\n(Chạy một vòng quanh công viên.)"
+},
+{
+  grammar: "V-るまで",
+  usage: "Động từ thể từ điển + まで",
+  meaning: "Cho đến khi một hành động hoặc trạng thái xảy ra. Diễn tả khoảng thời gian kéo dài đến một mốc nhất định.",
+  example: "子供の時、僕達は毎日暗くなるまで公園で遊んだ。\n(Khi còn nhỏ, chúng tôi ngày nào cũng chơi ở công viên cho đến khi trời tối.)\n\n青いランプがつくまでスイッチに触らないでください。\n(Đừng chạm vào công tắc cho đến khi đèn xanh bật sáng.)"
+},
+{
+  grammar: "なるほど",
+  usage: "なるほど + câu",
+  meaning: "Thì ra là vậy, ra là thế. Dùng để biểu thị đã hiểu hoặc cảm thấy thuyết phục sau khi nghe người khác giải thích.",
+  example: "なるほど、そういうことですか。\n(Thì ra là như vậy à.)"
+},
+{
+  grammar: "倒置（とうち）",
+  usage: "Đưa phần muốn nhấn mạnh lên trước hoặc đảo vị trí các thành phần trong câu.",
+  meaning: "Đảo trật tự câu để nhấn mạnh nội dung, tạo sắc thái hội thoại hoặc làm nổi bật điều người nói muốn truyền đạt.",
+  example: "その話、誰に聞いたの？\n(Câu chuyện đó, anh nghe từ ai vậy?)\n\n誰に聞いたの？その話。\n(Anh nghe từ ai vậy? Câu chuyện đó ấy.)"
+},
+{
+  grammar: "合成語②（ごうせいご）",
+  usage: "Danh từ / động từ + thành tố ghép như ～化、～先",
+  meaning: "Tạo từ ghép bằng cách kết hợp các thành tố, chẳng hạn ～化 biểu thị sự biến đổi hoặc ～先 biểu thị nơi đến, điểm đến.",
+  example: "都市化が進むと、いろいろな問題も出てくる。\n(Khi đô thị hóa phát triển, nhiều vấn đề cũng phát sinh.)\n\n最近の駅は自動化されているので、改札口に駅員がいない。\n(Gần đây các nhà ga đã được tự động hóa nên ở cửa soát vé không có nhân viên.)\n\n出かける時は、必ず行き先を書いておいてください。\n(Khi ra ngoài, nhất định hãy ghi lại nơi sẽ đến.)"
+},
+{
+  grammar: "そろそろV-ようか",
+  usage: "そろそろ + Động từ thể ý chí",
+  meaning: "Đã đến lúc nên làm gì đó; dùng để đề nghị hoặc thúc giục nhẹ nhàng rằng đã gần đến thời điểm cần hành động.",
+  example: "今日の会議はそろそろ終わりにしよう。\n(Hôm nay chúng ta nên kết thúc cuộc họp thôi.)\n\n疲れたね。そろそろ休憩しようか。\n(Mệt rồi nhỉ. Nghỉ một chút thôi.)"
+},
+{
+  grammar: "V-てばかりいる",
+  usage: "Động từ thể て + ばかりいる",
+  meaning: "Cứ chỉ làm một việc gì đó liên tục hoặc thường xuyên; thường mang ý phê phán hay không hài lòng.",
+  example: "小川さんにはいつもごちそうになってばかりいます。\n(Lúc nào tôi cũng toàn được anh Ogawa đãi ăn.)\n\n遊んでばかりいないで、勉強しろ。\n(Đừng có mãi chơi nữa, hãy học đi.)"
+},
+{
+  grammar: "V-させてください",
+  usage: "Động từ thể sai khiến + ください",
+  meaning: "Xin hãy cho phép tôi làm việc gì đó; người nói xin phép được tự mình thực hiện hành động.",
+  example: "今日は私に払わせてください。\n(Hôm nay hãy để tôi trả tiền nhé.)\n\nすみませんが、この本をコピーさせていただけないでしょうか。\n(Xin lỗi, có thể cho phép tôi photocopy cuốn sách này được không ạ?)"
+},
+{
+  grammar: "「いい」「悪い」の使い方",
+  usage: "いい／悪い + câu; いい và 悪い có thể được dùng trong câu đánh giá, nhận xét hoặc xin phép.",
+  meaning: "Diễn tả sự tốt, xấu, được phép, không được phép hoặc thái độ của người nói. Ý nghĩa phụ thuộc vào ngữ cảnh và ngữ điệu.",
+  example: "いいよ。今日は僕が払ったんだから。\n(Được thôi. Hôm nay tôi đã trả tiền mà.)\n\n悪いけど、この資料のコピーをしてくれる？\n(Xin lỗi nhé, photo giúp tôi tài liệu này được không?)"
+},
+{
+  grammar: "V-るようになる",
+  usage: "Động từ thể từ điển + ようになる",
+  meaning: "Diễn tả sự thay đổi về khả năng, thói quen hoặc trạng thái; từ trước không làm được hoặc không có thói quen, sau đó trở nên làm được hoặc hình thành thói quen.",
+  example: "最近はいろいろな人にプレゼントをするようになりました。\n(Gần đây tôi đã bắt đầu tặng quà cho nhiều người.)\n\n又はパソコンを買ってから、会社からすぐ帰って来るようになった。\n(Từ khi mua máy tính, tôi đã bắt đầu về nhà ngay sau giờ làm.)"
+},
+{
+  grammar: "～（数・数量）も",
+  usage: "Số lượng + も",
+  meaning: "Nhấn mạnh số lượng nhiều hoặc vượt quá mức người nói dự đoán; thường thể hiện sự ngạc nhiên.",
+  example: "ビールを一度に10本も飲んだの？\n(Một lần mà uống tới 10 chai bia à?)\n\nゆうべパーティーに何百人もお客さんが来た。\n(Buổi tiệc tối qua có đến hàng trăm khách.)"
+},
+{
+  grammar: "～場合",
+  usage: "Động từ thể từ điển / thể た + 場合; Danh từ + の場合",
+  meaning: "Trong trường hợp..., nếu xảy ra tình huống... Dùng để nêu điều kiện hoặc tình huống giả định.",
+  example: "会議室を使う場合は、必ず許可をもらってください。\n(Trong trường hợp sử dụng phòng họp, nhất định phải xin phép.)\n\n書類を印刷する場合は、ここをクリックします。\n(Trong trường hợp in tài liệu, hãy nhấn vào đây.)"
+},
+{
+  grammar: "（金額・値段）は／もする",
+  usage: "Số tiền + は／も + する",
+  meaning: "Nhấn mạnh giá tiền cao hoặc số tiền lớn phải trả cho một vật hay dịch vụ.",
+  example: "この車、高そうだから、500万円はすると思うよ。\n(Chiếc xe này trông có vẻ đắt, tôi nghĩ phải đến 5 triệu yên.)\n\nこのノートパソコン、ちょっと修理してもらったら、1万円もした。\n(Cái máy tính xách tay này, chỉ sửa một chút mà tốn đến 10.000 yên.)"
+},
+{
+  grammar: "～じゃないですか",
+  usage: "Câu thể thông thường + じゃないですか",
+  meaning: "Dùng để xác nhận ý kiến, tìm kiếm sự đồng tình hoặc nhắc lại một điều mà người nói cho rằng người nghe cũng biết.",
+  example: "日本と中国で一番違うのは、住宅の値段じゃないですか。\n(Điều khác nhau nhất giữa Nhật Bản và Trung Quốc chẳng phải là giá nhà sao?)"
+},
+{
+  grammar: "～らしい",
+  usage: "Động từ / Tính từ thể thông thường + らしい; Danh từ + らしい",
+  meaning: "Diễn tả phán đoán dựa trên thông tin bên ngoài hoặc những gì người nói nghe được; thể hiện mức độ tin cậy nhất định nhưng không khẳng định tuyệt đối.",
+  example: "田中さん、来月結婚するそうだよ。\n(Nghe nói anh Tanaka tháng sau kết hôn.)\n\n遠くでサイレンの音が聞こえる。火事らしいよ。\n(Từ xa đã nghe tiếng còi báo động. Hình như có hỏa hoạn.)"
+},
+{
+  grammar: "V-ていく",
+  usage: "Động từ thể て + いく",
+  meaning: "Diễn tả sự thay đổi tiếp tục từ thời điểm hiện tại về tương lai; đối lập với V-てくる, vốn diễn tả sự thay đổi tiến đến hiện tại.",
+  example: "このごろこの町の人口が増えてきた。これからも増えていくだろう。\n(Gần đây dân số của thành phố này đã tăng lên. Từ nay về sau có lẽ vẫn sẽ tiếp tục tăng.)\n\n日本は今後も食料の輸入が増えていくと思います。\n(Tôi nghĩ rằng từ nay về sau lượng thực phẩm nhập khẩu của Nhật Bản sẽ tiếp tục tăng.)"
+},
+{
+  grammar: "～だろう",
+  usage: "Động từ / Tính từ thể thông thường + だろう; Danh từ / Tính từ な + だろう",
+  meaning: "Diễn tả sự phỏng đoán, suy đoán hoặc dự báo của người nói dựa trên thông tin xung quanh.",
+  example: "会社を出れば、6時の新幹線に間に合うだろう。\n(Nếu rời công ty thì có lẽ sẽ kịp chuyến Shinkansen lúc 6 giờ.)\n\nもし東京で地震が起きたら、大変な被害が出るだろう。\n(Nếu động đất xảy ra ở Tokyo thì có lẽ sẽ gây ra thiệt hại lớn.)"
+},
+{
+  grammar: "倒置（とうち）",
+  usage: "Đảo vị trí các thành phần câu để đưa nội dung muốn nhấn mạnh lên trước.",
+  meaning: "Cách diễn đạt đảo ngược trật tự câu thông thường, thường dùng trong hội thoại để nhấn mạnh hoặc làm rõ nội dung.",
+  example: "その話、誰に聞いたの？\n(Câu chuyện đó, anh nghe từ ai vậy?)\n\n誰に聞いたの？その話。\n(Anh nghe từ ai vậy? Câu chuyện đó ấy.)"
+},
+{
+  grammar: "Vてもらえないでしょうか",
+  usage: "Động từ thể て + もらえないでしょうか",
+  meaning: "Cách nhờ vả lịch sự, muốn người đối diện thực hiện một việc giúp mình.",
+  example: "寒いので、会議室のクーラーを弱くしてもらえないでしょうか。\n(Lạnh quá, xin anh/chị làm ơn giảm điều hòa trong phòng họp giúp tôi được không?)"
+},
+{
+  grammar: "ついVてしまう",
+  usage: "つい + Động từ thể て + しまう",
+  meaning: "Diễn tả hành động vô tình, không chủ ý hoặc không kiềm chế được mà làm mất.",
+  example: "カラオケに夢中になって、つい声が大きくなってしまった。\n(Mải mê hát Karaoke quá nên tôi vô tình hát to lúc nào không hay.)"
+},
+{
+  grammar: "V-(ます)っぱなしにする",
+  usage: "Động từ bỏ ます + っぱなしにする",
+  meaning: "Để một hành động hoặc trạng thái tiếp diễn mà không thay đổi, không xử lý hay không kết thúc như đáng lẽ phải làm.",
+  example: "アイロンをつけっぱなしにしていたので、アイロン台が焦げてしまった。\n(Cắm bàn là suốt như vậy nên bàn để ủi cháy mất rồi.)"
+},
+{
+  grammar: "もうちょっとでV-るところだった",
+  usage: "もうちょっとで + Động từ thể từ điển + ところだった",
+  meaning: "Suýt chút nữa thì xảy ra một việc gì đó, nhưng cuối cùng đã không xảy ra.",
+  example: "車のスピードの出しすぎで、もう少しで事故になるところだった。\n(Do chạy xe với tốc độ quá nhanh, suýt chút nữa đã xảy ra tai nạn.)"
+},
+{
+  grammar: "NぐらいVるもんだ",
+  usage: "Danh từ chỉ số lượng + ぐらい + động từ",
+  meaning: "Nhấn mạnh mức độ hoặc số lượng tối thiểu mà người nói cho là hợp lý, thường dùng để nhắc nhở hoặc phê bình.",
+  example: "遅れる時は電話ぐらいかけなさい。\n(Khi đi trễ thì ít nhất phải gọi điện thoại chứ.)\n\n学生は遊んでないで、しっかり勉強するものだ。\n(Học sinh thì không nên chỉ chơi, phải học hành cho đàng hoàng.)"
+},
+{
+  grammar: "何～か",
+  usage: "何 + lượng từ / danh từ chỉ số lượng + か",
+  meaning: "Diễn tả một số lượng không xác định, chẳng hạn vài lần, vài người, một vài thứ.",
+  example: "この会社には中国語ができる人が何人かいる。\n(Trong công ty này có vài người biết tiếng Trung.)\n\n彼の奥さんには何度か会ったことがある。\n(Tôi đã gặp vợ anh ấy vài lần.)"
+},
+{
+  grammar: "複合動詞①（ふくごうどうし）",
+  usage: "Động từ bỏ ます + một động từ khác, ví dụ: Vます終わる、V始める、V替える、V直す",
+  meaning: "Kết hợp hai động từ để tạo thành động từ phức hợp. Động từ đầu biểu thị hành động chính, động từ sau bổ sung ý nghĩa về thời điểm, kết quả hoặc cách thức.",
+  example: "昼御飯を食べ終わったら、すぐ事務所まで来てください。\n(Sau khi ăn cơm trưa xong, hãy đến văn phòng ngay.)\n\n5時ごろから飲み始めて、11時過ぎまで店にいた。\n(Bắt đầu uống từ khoảng 5 giờ và ở quán đến sau 11 giờ.)"
+},
+{
+  grammar: "V（ない）ずにVてください",
+  usage: "Động từ thể phủ định ない → ずに + Vてください; riêng する → せずに",
+  meaning: "Không làm việc gì mà thực hiện hành động tiếp theo; trong lời nhắc nhở có thể mang nghĩa đừng quên làm việc gì.",
+  example: "忘れずにコンセントを抜いてください。\n(Đừng quên rút điện ra nhé.)\n\nこの仕事が忙しいので、日曜日も休まずに働いている。\n(Vì công việc này bận nên tôi làm cả Chủ nhật mà không nghỉ.)"
+},
+{
+  grammar: "助詞の省略（じょしのしょうりゃく）",
+  usage: "Lược bỏ một số trợ từ như は、が、を、へ、に trong hội thoại khi ngữ cảnh cho phép.",
+  meaning: "Trong giao tiếp, một số trợ từ có thể được lược bỏ để câu nói ngắn gọn và tự nhiên hơn. Tuy nhiên, không phải trợ từ nào cũng có thể bỏ trong mọi trường hợp.",
+  example: "田中さん、おしゃれね。\n(Anh Tanaka ăn mặc đẹp nhỉ.)\n\n昨日のニュース、見た？\n(Tin tức hôm qua, xem chưa?)"
+},
+{
+  grammar: "相づち・応答表現・感嘆詞",
+  usage: "Các cách đáp lời như うん、そうですね、そうですか、ええ、ああ、わあ、へえ",
+  meaning: "Dùng để thể hiện đang lắng nghe, đồng tình, xác nhận, ngạc nhiên hoặc cảm xúc trước lời nói của người khác.",
+  example: "来月の社員旅行、行くでしょう？\n(Chuyến du lịch với công ty tháng tới, anh đi chứ?)\n\n……ううん、どうしようかな。\n(Ừm... không biết nữa.)"
+},
+{
+  grammar: "～んじゃない？／～じゃない？",
+  usage: "Câu thể thông thường + んじゃない？／じゃない？",
+  meaning: "Dùng để đưa ra suy đoán, hỏi xác nhận hoặc mong muốn người nghe đồng tình với ý kiến của mình.",
+  example: "プロの歌手よりうまいんじゃない？\n(Hát còn hay hơn cả ca sĩ chuyên nghiệp nữa mà, phải không?)\n\nどこか悪いんじゃない？\n(Chẳng có chỗ nào không khỏe rồi chứ gì?)"
+},
+{
+  grammar: "縮約形②（しゅくやくけい）",
+  usage: "Một số dạng rút gọn trong hội thoại: ～なければ → ～なきゃ; ～ては → ～ちゃ; ～ない → ～んない／～ん",
+  meaning: "Các dạng rút gọn thường dùng trong hội thoại thân mật, giúp lời nói ngắn gọn và tự nhiên hơn.",
+  example: "タクシーで行けば、早いよ。→ タクシーで行きゃ、早いよ。\n(Nếu đi taxi thì nhanh đấy.)\n\nここへ来てはいけないよ。→ ここへ来ちゃいけないよ。\n(Không được đến đây đâu.)"
+},
+{
+  grammar: "NじゃA",
+  usage: "Danh từ + じゃ + tính từ / động từ",
+  meaning: "Diễn tả nếu chỉ có N thì không đủ hoặc khó đạt được kết quả mong muốn; thường mang ý điều kiện.",
+  example: "毎日毎日残業じゃ病気になっちゃうよ。\n(Ngày nào cũng làm thêm giờ thì sẽ sinh bệnh mất.)\n\n100円じゃコーヒー一杯も飲めない。\n(100 yên thì đến một cốc cà phê cũng không uống được.)"
+},
+{
+  grammar: "NにN付きで",
+  usage: "Danh từ + に + danh từ + 付きで",
+  meaning: "Diễn tả một món đồ hoặc dịch vụ có kèm theo một thứ khác.",
+  example: "朝御飯はいつもトーストにコーヒー付きです。\n(Bữa sáng lúc nào cũng có bánh mì nướng kèm cà phê.)"
+},
+{
+  grammar: "褒められた時の応え方",
+  usage: "Các cách đáp lại lời khen: ありがとうございます、いえいえ、そんなことありません、そうですか",
+  meaning: "Những cách đáp lời khi được người khác khen, từ khiêm tốn phủ nhận đến chấp nhận lời khen một cách nhẹ nhàng.",
+  example: "日本語、うまいね。\n(Tiếng Nhật giỏi quá nhỉ.)\n\n……いいえ、まだまだです。\n(Không đâu, tôi vẫn còn phải học nhiều.)"
+},
+{
+  grammar: "合成語③（ごうせいご）",
+  usage: "Các thành tố ghép như ～的、～目、～名",
+  meaning: "Tạo từ mới bằng cách kết hợp hậu tố với danh từ hoặc từ khác. ～的 tạo tính từ mang ý nghĩa đặc trưng; ～目 biểu thị thứ tự; ～名 biểu thị tên hoặc số người.",
+  example: "世界的な有名人。\n(Người nổi tiếng trên thế giới.)\n\n3回目。\n(Lần thứ ba.)\n\n会社名。\n(Tên công ty.)"
+},
+{
+  grammar: "接続表現（せつぞくひょうげん）",
+  usage: "Các từ nối như ということは、そういうわけで、それから、ところが、また、それに、では、さて",
+  meaning: "Dùng để nối các câu, chuyển ý, giải thích nguyên nhân, đưa ra kết luận hoặc bổ sung thông tin.",
+  example: "社長は今、空港に着いたそうです。\n(Nghe nói giám đốc vừa đến sân bay.)\n\nということは、こちらへ来られるのは7時半ごろになりますね。\n(Có nghĩa là khoảng 7 giờ rưỡi ông ấy mới đến đây nhỉ.)"
+},
+{
+  grammar: "V-るってことは／V-るということは",
+  usage: "Động từ thể từ điển + ってことは／ということは",
+  meaning: "Danh từ hóa hành động để đưa ra nhận xét, đánh giá hoặc kết luận về việc đó. ってことは là cách nói thân mật hơn ということは.",
+  example: "一つの会社に長く勤めるってことは難しいです。\n(Chuyện làm việc lâu dài trong một công ty là khó.)\n\n外国語を学ぶということは、その国の文化や習慣を学ぶことだ。\n(Học ngoại ngữ cũng có nghĩa là học văn hóa và tập quán của đất nước đó.)"
+},
+{
+  grammar: "～ば、別だ",
+  usage: "Điều kiện ～ば + 別だ",
+  meaning: "Nếu có điều kiện hoặc tình huống khác thì kết quả cũng sẽ khác; dùng để nêu một ngoại lệ.",
+  example: "人間関係もうまくいって、給料も良くて、すべて良ければ、別ですが……。\n(Nếu quan hệ giữa mọi người tốt, lương cũng cao và mọi thứ đều thuận lợi thì lại là chuyện khác...)"
+},
+{
+  grammar: "そういえば",
+  usage: "そういえば + câu",
+  meaning: "Dùng khi nghe chuyện của người khác và chợt nhớ ra một việc có liên quan, hoặc khi muốn chuyển sang một chủ đề liên quan.",
+  example: "そういえば、小川さん、新しい家、買ったんだって？\n(Nói vậy mới nhớ, nghe nói anh Ogawa mua nhà mới rồi à?)"
+},{
+  grammar: "～んだって？",
+  usage: "Động từ / Tính từ thể thông thường + んだって？; Danh từ + なんだって？",
+  meaning: "Dùng để hỏi xác nhận lại thông tin nghe được từ người khác; cách nói thân mật.",
+  example: "総務課の吉田さん、来月会社を辞めるんだって？\n(Nghe nói anh Yoshida ở phòng Tổng vụ tháng sau nghỉ việc phải không?)\n\n伊藤さんの娘さん、すごくきれいなんだって？\n(Nghe nói con gái anh Ito rất xinh phải không?)"
+},
+{
+  grammar: "慣用句（かんようく）",
+  usage: "Các cụm từ cố định mang nghĩa đặc biệt, không nhất thiết hiểu theo nghĩa từng chữ.",
+  meaning: "Thành ngữ và cách diễn đạt cố định, thường phản ánh văn hóa, đời sống và cách suy nghĩ của người Nhật.",
+  example: "猫の額ほどの庭。\n(Mảnh vườn nhỏ như trán mèo.)\n\n目と鼻の先。\n(Ngay trước mắt, rất gần.)\n\n首を長くして待っている。\n(Mong ngóng, chờ đợi rất lâu.)"
+},
+{
+  grammar: "擬態語③（ぎたいご）",
+  usage: "Các từ như ぐうぐう、いらいら、ほっと、ぺこぺこ、からから、べたべた",
+  meaning: "Từ mô phỏng trạng thái cơ thể, tâm trạng, cảm giác hoặc tình trạng của sự vật.",
+  example: "父は仕事の疲れで、ぐうぐう寝ている。\n(Bố tôi vì làm việc mệt nên đang ngủ say.)\n\n試験に合格して、ほっとした。\n(Đậu kỳ thi rồi, tôi cảm thấy nhẹ nhõm.)\n\n朝から何も食べていないので、おなかがぺこぺこだ。\n(Từ sáng đến giờ không ăn gì nên bụng đói meo.)"
+},
+{
+  grammar: "V-(ます)そうなくらい",
+  usage: "Động từ bỏ ます + そうなくらい",
+  meaning: "Diễn tả mức độ rất cao, đến mức người nói cảm thấy gần như sắp thực hiện hành động đó.",
+  example: "最近仕事、どう？\n(Dạo này công việc thế nào?)\n\n……すごく忙しいよ。毎日残業で病気になりそうなくらいだよ。\n(Bận kinh khủng. Ngày nào cũng làm thêm đến mức gần như phát bệnh.)"
+},
+{
+  grammar: "Nのように／Nのような",
+  usage: "Danh từ + のように + động từ / tính từ; Danh từ + のような + danh từ",
+  meaning: "Dùng để so sánh sự vật, người hoặc trạng thái với một đối tượng khác; giống như, tựa như.",
+  example: "彼女の手は氷のように冷たかった。\n(Tay cô ấy lạnh như nước đá.)\n\n家は大きな鳥の巣のようだった。\n(Ngôi nhà giống như một cái tổ chim lớn.)"
+},
+{
+  grammar: "その点",
+  usage: "その点 + câu nhận xét / đánh giá",
+  meaning: "Dùng để quay lại một điểm đã đề cập trước đó và đưa ra nhận xét, đánh giá hoặc so sánh về điểm đó.",
+  example: "その点、伊藤さんは郊外だからいいですよね。\n(Về điểm này thì anh Ito ở ngoại ô nên tốt nhỉ.)"
+},
+{
+  grammar: "前もってV-ておく",
+  usage: "前もって + Động từ thể て + おく",
+  meaning: "Làm trước hoặc chuẩn bị sẵn một việc để sử dụng sau này, tránh bị động khi sự việc xảy ra.",
+  example: "あのレストランはいつも込んでいるから、前もって席を予約しておいた方がいい。\n(Nhà hàng đó lúc nào cũng đông, nên tốt hơn là hãy đặt chỗ trước.)"
+},
+{
+  grammar: "V-てくださると助かるんですが",
+  usage: "Động từ thể て + くださると助かるんですが",
+  meaning: "Cách nhờ vả lịch sự, nhẹ nhàng, biểu thị rằng nếu người nghe giúp thực hiện việc gì thì người nói sẽ rất cảm kích.",
+  example: "これを資料に作る時に、振り仮名を付けてくださると助かるんですが。\n(Nếu có thể thêm Furigana khi làm tài liệu này thì sẽ giúp tôi rất nhiều.)"
+},
+{
+  grammar: "～というのはどうですか",
+  usage: "Động từ thể từ điển / Danh từ + というのはどうですか",
+  meaning: "Đưa ra đề nghị hoặc gợi ý để người nghe cân nhắc; cách nói lịch sự khi muốn đề xuất một phương án.",
+  example: "忘年会の場所、来週の金曜日はどうですか。\n(Địa điểm tiệc cuối năm, thứ Sáu tuần sau thì thế nào?)\n\nじゃ、来週の木曜日に変えるっていうのはどう？\n(Vậy đổi sang thứ Năm tuần sau thì thế nào?)"
+},
+{
+  grammar: "例えば～とか",
+  usage: "例えば + ví dụ + とか",
+  meaning: "Đưa ra một hoặc một số ví dụ để minh họa cho ý kiến, phương án hoặc nội dung đang nói.",
+  example: "この資料の漢字に振り仮名を付けていただくとか……。\n(Ví dụ như thêm Furigana vào các chữ Kanji trong tài liệu này...)"
+},
+{
+  grammar: "V-たところ",
+  usage: "Động từ thể た + ところ",
+  meaning: "Diễn tả kết quả hoặc phát hiện xuất hiện sau khi thực hiện một hành động; thường có sắc thái kết quả khác với dự đoán.",
+  example: "彼女に結婚を申し込んだところ、「はい、喜んで」と言ううれしい返事をもらった。\n(Khi tôi cầu hôn cô ấy, tôi đã nhận được câu trả lời vui vẻ: “Vâng, rất vui lòng”.)"
+},
+{
+  grammar: "～ということだった",
+  usage: "Câu thông tin + ということだった",
+  meaning: "Truyền đạt lại thông tin hoặc nội dung mà người nói đã nghe, được thông báo hoặc xác nhận từ người khác.",
+  example: "課長に、レポートをいつまでに出せばいいか確かめたところ、火曜日までということだった。\n(Khi hỏi trưởng phòng hạn nộp báo cáo, tôi được biết là hạn đến thứ Ba.)"
+},
+{
+  grammar: "Nにとって",
+  usage: "Danh từ chỉ người / tổ chức + にとって",
+  meaning: "Đối với..., xét từ góc độ của... Dùng để nêu đánh giá hoặc nhận định theo quan điểm của một đối tượng.",
+  example: "この問題は私にとってはなかなか判断しにくいことです。\n(Vấn đề này đối với tôi là điều khá khó phán đoán.)\n\n外国人にとっては日本の町の案内標識は漢字が多くて分かりにくい。\n(Đối với người nước ngoài, biển chỉ dẫn trong thành phố Nhật có nhiều Kanji nên khó hiểu.)"
+},
+{
+  grammar: "だったら／でしたら",
+  usage: "Danh từ / câu thể thông thường + だったら; cách lịch sự + でしたら",
+  meaning: "Nếu vậy thì..., nếu là trường hợp đó thì... Dùng để tiếp nhận thông tin vừa nghe và đưa ra đề nghị hoặc ý kiến tiếp theo.",
+  example: "新宿からバスが出てるの。だったら便利だね。\n(Từ Shinjuku có xe buýt à? Nếu vậy thì tiện nhỉ.)"
+},
+{
+  grammar: "V-ることがある",
+  usage: "Động từ thể từ điển + ことがある",
+  meaning: "Diễn tả một sự việc thỉnh thoảng xảy ra, có khi xảy ra, không phải lúc nào cũng xảy ra.",
+  example: "バスは交通渋滞に巻き込まれることがあるそうだよ。\n(Nghe nói xe buýt đôi khi bị kẹt xe.)\n\n急に子供が飛び出して来ることがありますから、注意して運転してください。\n(Đôi khi trẻ con bất ngờ chạy ra đường, nên hãy lái xe cẩn thận.)"
+},
+{
+  grammar: "～んじゃ、～",
+  usage: "Câu thể thông thường + んじゃ + câu kết luận",
+  meaning: "Dùng để đưa ra suy đoán hoặc kết luận dựa trên thông tin vừa nghe; cách nói thân mật.",
+  example: "片道で8時間半もかかるんじゃ、日帰りは無理だね。\n(Đi một lượt mà mất tới 8 tiếng rưỡi thì đi về trong ngày là không được đâu.)"
+},
+{
+  grammar: "A-(い)み／A-(い)さ（名詞化）",
+  usage: "Tính từ い bỏ い + み／さ; một số tính từ な cũng có thể kết hợp với み",
+  meaning: "Chuyển tính từ thành danh từ để biểu thị mức độ, tính chất hoặc cảm nhận về sự vật.",
+  example: "この部屋の広さはどのくらいありますか。\n(Căn phòng này rộng khoảng bao nhiêu vậy?)\n\n苦しみと経験を積んだ社長の言葉には重みがある。\n(Lời nói của giám đốc đã trải qua nhiều khó khăn và kinh nghiệm có sức nặng.)"
+},
+{
+  grammar: "Nの方は",
+  usage: "Danh từ + の方は",
+  meaning: "Về phần..., còn về phía... Dùng để chọn một đối tượng hoặc một khía cạnh trong nhiều vấn đề để nói đến.",
+  example: "費用の方は全部でいくらぐらいになりますか。\n(Về phần chi phí thì tổng cộng khoảng bao nhiêu tiền?)\n\nそろそろパーティーの準備を始めよう。飲み物の方は、僕が準備するから、君は会場の方を頼む。\n(Bắt đầu chuẩn bị buổi tiệc thôi. Phần nước uống tôi sẽ chuẩn bị, còn bạn lo phần địa điểm nhé.)"
+},
+{
+  grammar: "なかなか（＋肯定形）",
+  usage: "なかなか + câu khẳng định",
+  meaning: "Nhấn mạnh mức độ khá cao hoặc tốt hơn dự đoán của người nói; thường dùng trong nhận xét tích cực.",
+  example: "この店のギョーザ、なかなかおいしいね。\n(Món bánh gyoza của tiệm này cũng khá ngon đấy.)\n\nこのカメラは小さいけど、なかなかきれいに撮れる。\n(Cái máy ảnh này nhỏ nhưng chụp khá đẹp.)"
+},
+{
+  grammar: "Vる方が",
+  usage: "Động từ thể từ điển + 方が + tính từ / đánh giá",
+  meaning: "Dùng để so sánh và đưa ra nhận định rằng một cách làm hoặc lựa chọn nào đó tốt hơn.",
+  example: "雨の日も別々に住む方が気が楽だったって言っています。\n(Cha mẹ tôi cũng nói rằng sống riêng thì cảm thấy thoải mái hơn.)\n\n休みの日はいつも何してる？\n(Ngày nghỉ bạn hay làm gì?)\n\n……出かけるよりうちにいる方が好きです。\n(Tôi thích ở nhà hơn là ra ngoài.)"
+},
+{
+  grammar: "～うちは／～うちに",
+  usage: "Động từ thể ている／ない／thể thông thường; Tính từ; Danh từ + の + うちに／うちは",
+  meaning: "～うちは: trong khoảng thời gian một trạng thái vẫn còn tiếp diễn. ～うちに: trong lúc một trạng thái còn tiếp diễn hoặc trước khi trạng thái đó thay đổi.",
+  example: "若いうちに、いろいろな国に行って多くの経験をした方がいい。\n(Khi còn trẻ, nên đi nhiều nước và tích lũy nhiều kinh nghiệm.)\n\nこの料理は熱いうちに、食べてください。\n(Món ăn này hãy ăn khi còn nóng.)\n\n忘れないうちに、手帳にメモしておこう。\n(Trước khi quên, hãy ghi chú vào sổ tay.)"
+},
+{
+  grammar: "やっぱり／やはり",
+  usage: "やっぱり／やはり + câu nhận xét hoặc kết luận",
+  meaning: "Diễn tả kết luận sau khi suy nghĩ, xem xét hoặc so sánh; đúng như dự đoán, cuối cùng vẫn là như vậy.",
+  example: "いろいろ考えましたが、やはり子供の教育のことを考えて、ここで暮らすことにしました。\n(Tôi đã suy nghĩ nhiều, nhưng cuối cùng vẫn quyết định sống ở đây vì nghĩ đến việc giáo dục con cái.)"
+},
+{
+  grammar: "Nといえば、やはりN",
+  usage: "Danh từ + といえば、やはり + danh từ",
+  meaning: "Khi nhắc đến một chủ đề, người nói đưa ra điều mà mình cho là tiêu biểu hoặc đặc trưng nhất.",
+  example: "日本の製品といえば、やはり電気製品だ。\n(Nói đến sản phẩm Nhật Bản thì đúng là đồ điện tử.)\n\n世界で最も人気のあるスポーツといえば、やはりサッカーだ。\n(Nói đến môn thể thao phổ biến nhất thế giới thì đúng là bóng đá.)"
+},
+{
+  grammar: "何となく",
+  usage: "何となく + câu",
+  meaning: "Không rõ nguyên nhân hoặc lý do cụ thể, nhưng tự nhiên cảm thấy hoặc có cảm giác như vậy.",
+  example: "最近李さん、何となく元気がないね。\n(Gần đây anh Lý sao có vẻ không được khỏe nhỉ.)\n\nうん。ホームシックかもしれないな。\n(Ừ, có thể là nhớ nhà không chừng.)"
+},
+{
+  grammar: "～というわけだ",
+  usage: "Câu giải thích / nguyên nhân + というわけだ",
+  meaning: "Dùng để tổng kết, giải thích hoặc đưa ra kết luận hợp lý từ những thông tin đã được trình bày trước đó.",
+  example: "飛行機は、夜11時半にバンコクを出発して、水曜日の朝6時半ごろ成田に着くんだ。\n(Máy bay sẽ cất cánh từ Bangkok lúc 11 giờ rưỡi đêm và đến Narita khoảng 6 giờ rưỡi sáng thứ Tư.)\n\n……飛行機の中で一晩過ごすというわけだ。\n(Có nghĩa là sẽ trải qua một đêm trên máy bay.)"
+},
+{
+  grammar: "～ころ",
+  usage: "Danh từ chỉ thời gian / động từ thể từ điển + ころ",
+  meaning: "Diễn tả khoảng thời gian hoặc thời điểm tương đối, không xác định chính xác.",
+  example: "私達が子供のころは、毎日外で遊んでいました。\n(Khi chúng tôi còn bé, mỗi ngày đều đi chơi ở ngoài.)\n\n学生のころ、よく喫茶店で何時間も友達と話したものだ。\n(Thời học sinh, tôi thường ngồi nói chuyện với bạn bè hàng giờ ở quán cà phê.)"
+},
+{
+  grammar: "～のに",
+  usage: "Động từ / Tính từ thể thông thường + のに; Danh từ / Tính từ な + なのに",
+  meaning: "Diễn tả kết quả thực tế trái ngược với dự đoán hoặc mong đợi; thường thể hiện sự tiếc nuối, bất mãn hoặc ngạc nhiên.",
+  example: "センターが出来たころは、新しくてきれいだったのに、今は古くなって汚れてしまった。\n(Trung tâm lúc mới xây thì đẹp và mới, thế mà bây giờ đã cũ và bẩn mất rồi.)\n\n昨日のサッカーの試合、あそこで僕がうまくやれば勝ったのにな。\n(Trận đấu bóng đá hôm qua, nếu lúc đó tôi làm tốt thì đã thắng rồi.)"
+},
+{
+  grammar: "複合動詞②（ふくごうどうし）",
+  usage: "Động từ bỏ ます + động từ khác, ví dụ: Vます出す／Vます込む",
+  meaning: "Kết hợp hai động từ để tạo thành động từ phức hợp. Thành tố phía sau bổ sung ý nghĩa về hướng, kết quả hoặc cách thức của hành động.",
+  example: "男はポケットからナイフを取り出した。\n(Người đàn ông lấy dao ra từ trong túi.)\n\nこの会社はどんどん新しい製品を生み出している。\n(Hãng này ngày càng sản xuất ra nhiều sản phẩm mới.)\n\nしっかりプラグをコンセントに差し込んでください。\n(Hãy cắm đầu cắm điện vào ổ cắm cho chặt nhé.)"
+},
+{
+  grammar: "～か～かはNによる",
+  usage: "Câu hỏi lựa chọn ～か～か + は + danh từ + による",
+  meaning: "Việc có xảy ra hay không, hoặc lựa chọn phương án nào, phụ thuộc vào một yếu tố được nêu ra.",
+  example: "このプロジェクトが成功するか、失敗するかはみんなの努力による。\n(Dự án này thành công hay thất bại là tùy vào sự nỗ lực của tất cả mọi người.)\n\n日本語でビジネス会話ができるようになるかどうかは仕事でいつも使うかどうかによる。\n(Có thể nói chuyện công việc bằng tiếng Nhật hay không phụ thuộc vào việc có thường xuyên sử dụng tiếng Nhật trong công việc hay không.)"
+}
+
+
+      ];
+let currentIndex = 0;
+const cardElement = document.getElementById("flashcard");
+function renderCard(index) {
+const item = n1GrammarList[index];
+document.getElementById("counter").textContent = `Mẫu ${index + 1} / ${n1GrammarList.length}`;
+document.getElementById("grammar-text").textContent = item.grammar;
+document.getElementById("usage-text").textContent = item.usage;
+document.getElementById("meaning-text").textContent = item.meaning;
+document.getElementById("example-text").innerHTML = item.example.replace(/\n/g, "<br>");
+// Lật lại mặt trước mỗi khi đổi thẻ mới
+cardElement.classList.remove("is-flipped");
+}
+function flipCard() {
+cardElement.classList.toggle("is-flipped");
+}
+function nextCard() {
+currentIndex = (currentIndex + 1) % n1GrammarList.length;
+renderCard(currentIndex);
+}
+function prevCard() {
+currentIndex = (currentIndex - 1 + n1GrammarList.length) % n1GrammarList.length;
+renderCard(currentIndex);
+}
+function nextRandomCard() {
+if (n1GrammarList.length <= 1) return;
+let randomIndex;
+do {
+randomIndex = Math.floor(Math.random() * n1GrammarList.length);
+} while (randomIndex === currentIndex);
+currentIndex = randomIndex;
+renderCard(currentIndex);
+}
+function speakExample() {
+// Tách lấy câu tiếng Nhật (dòng đầu tiên trước dấu xuống dòng \n) để đọc phát âm chuẩn
+const japaneseSentence = n1GrammarList[currentIndex].example.split("\n")[0];
+if ('speechSynthesis' in window) {
+window.speechSynthesis.cancel();
+const utterance = new SpeechSynthesisUtterance(japaneseSentence);
+utterance.lang = 'ja-JP';
+utterance.rate = 0.9; // Tốc độ đọc vừa phải để dễ nghe
+window.speechSynthesis.speak(utterance);
+} else {
+alert("Trình duyệt của bạn không hỗ trợ đọc giọng nói.");
+}
+}
+// Khởi tạo thẻ đầu tiên khi mở trang
+renderCard(currentIndex);
+  // Khởi tạo thẻ đầu tiên và kích hoạt danh sách giọng đọc cho iOS
+    window.speechSynthesis.onvoiceschanged = () => { window.speechSynthesis.getVoices(); };
+    renderCard(currentIndex);
+  </script>
+</body>
+</html>

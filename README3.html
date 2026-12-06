@@ -4,7 +4,9 @@ html
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Thẻ Học Tiếng Nhật 9:16</title>
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <title>Thẻ Từ Vựng Tiếng Nhật</title>
     <style>
         * {
             box-sizing: border-box;
@@ -25,190 +27,150 @@ html
         /* Khung chuẩn tỷ lệ 9:16 cho iPhone */
         .phone-container {
             width: 100vw;
-            max-width: 430px; /* Kích thước chuẩn iPhone Pro Max */
+            max-width: 430px;
             height: 100vh;
             max-height: 932px;
             aspect-ratio: 9 / 16;
-            background-color: #ffe8eb; /* Màu nền hồng nhạt giống ảnh */
+            background-color: #ffffff;
             position: relative;
             display: flex;
             flex-direction: column;
             justify-content: space-between;
-            padding: 24px 20px;
+            padding: 28px 22px 20px;
             box-shadow: 0 10px 30px rgba(0,0,0,0.5);
-            overflow-y: auto;
         }
 
-        /* Phần Header trên cùng */
-        .header {
+        /* Chỉ số thẻ góc trên */
+        .top-bar {
             display: flex;
-            align-items: center;
-            gap: 12px;
-            margin-top: 10px;
+            justify-content: flex-end;
+            font-size: 13px;
+            color: #888;
+            font-weight: 600;
         }
 
-        .badge-num {
-            background-color: #f4514e;
-            color: white;
-            font-weight: bold;
-            font-size: 16px;
-            width: 48px;
-            height: 36px;
-            border-radius: 50%;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            flex-shrink: 0;
-        }
-
-        .badge-title {
-            background-color: #f4514e;
-            color: white;
-            font-weight: bold;
-            font-size: 20px;
-            padding: 8px 16px;
-            border-radius: 8px;
-            flex-grow: 1;
-            text-align: center;
-            letter-spacing: 1px;
-        }
-
-        /* Nội dung chính của thẻ */
+        /* Nội dung chính */
         .card-body {
             flex-grow: 1;
             display: flex;
             flex-direction: column;
             justify-content: center;
-            gap: 24px;
-            margin: 15px 0;
+            overflow-y: auto;
+            padding: 10px 0;
         }
 
-        .row-item {
-            display: flex;
-            align-items: baseline;
-            gap: 12px;
+        /* Khu vực Từ vựng & Furigana */
+        .word-section {
+            text-align: center;
+            margin-bottom: 24px;
         }
 
-        .label {
-            font-size: 20px;
-            font-weight: bold;
+        ruby {
+            ruby-align: center;
+        }
+
+        .kanji-main {
+            font-size: 48px;
+            font-weight: 500;
+            color: #d93025; /* Màu đỏ giống ảnh mẫu */
+            letter-spacing: 3px;
+            line-height: 1.2;
+        }
+
+        .furigana-main {
+            font-size: 15px;
+            color: #d93025;
+            letter-spacing: 3px;
+            font-weight: 500;
+            margin-bottom: 4px;
+        }
+
+        /* Khu vực Ý nghĩa */
+        .meaning-section {
+            text-align: center;
+            font-size: 23px;
+            font-weight: 600;
+            color: #0088cc; /* Màu xanh dương giống ảnh mẫu */
+            margin-bottom: 28px;
+            line-height: 1.4;
+        }
+
+        /* Khu vực Ví dụ */
+        .examples-section {
+            font-size: 16.5px;
+            line-height: 1.65;
             color: #111;
-            min-width: 105px;
-            flex-shrink: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
         }
 
-        .vocab-main {
-            font-size: 32px;
-            font-weight: bold;
-            color: #e53935; /* Chữ đỏ nổi bật */
+        .example-item {
             word-break: break-word;
         }
 
-        .meaning-main {
-            font-size: 22px;
-            font-weight: bold;
-            color: #111;
-            line-height: 1.4;
-        }
-
-        /* Khung công thức / Ghi chú ngữ pháp */
-        .formula-box {
-            background-color: #f4514e;
-            color: white;
-            padding: 14px 16px;
-            border-radius: 6px;
-            text-align: center;
-            font-size: 16px;
+        .ex-prefix {
+            color: #0088cc;
             font-weight: 600;
-            line-height: 1.6;
-            box-shadow: 0 2px 6px rgba(244, 81, 78, 0.3);
-        }
-
-        /* Phần Ví dụ */
-        .example-section {
-            display: flex;
-            align-items: flex-start;
-            gap: 14px;
-            margin-top: 8px;
-        }
-
-        .ex-badge {
-            background-color: #f4514e;
-            color: white;
-            font-size: 18px;
-            font-weight: bold;
-            padding: 6px 10px;
-            border-radius: 4px;
-            flex-shrink: 0;
-            margin-top: 2px;
-        }
-
-        .ex-content {
-            display: flex;
-            flex-direction: column;
-            gap: 8px;
+            margin-right: 4px;
         }
 
         .ex-jp {
-            font-size: 20px;
-            font-weight: bold;
+            font-weight: 700;
             color: #111;
-            line-height: 1.5;
         }
 
-        /* Tô đỏ từ khóa trong câu ví dụ */
-        .ex-jp span.highlight {
-            color: #e53935;
+        .ex-romaji {
+            font-style: italic;
+            color: #222;
         }
 
         .ex-vi {
-            font-size: 18px;
             color: #222;
-            line-height: 1.4;
         }
 
-        /* Thanh điều hướng & Nút thêm dưới cùng */
+        /* Thanh điều khiển dưới cùng */
         .controls {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            gap: 10px;
-            padding-top: 12px;
-            border-top: 1px solid rgba(0,0,0,0.08);
+            gap: 8px;
+            padding-top: 14px;
+            border-top: 1px solid #eee;
         }
 
         .btn {
-            background-color: #fff;
-            border: 1.5px solid #f4514e;
-            color: #f4514e;
-            padding: 10px 14px;
-            border-radius: 8px;
+            background-color: #f8f9fa;
+            border: 1px solid #ddd;
+            color: #333;
+            padding: 11px 12px;
+            border-radius: 10px;
             font-size: 15px;
-            font-weight: bold;
+            font-weight: 600;
             cursor: pointer;
-            transition: all 0.2s;
+            transition: all 0.15s;
             flex: 1;
             text-align: center;
         }
 
         .btn:active {
             transform: scale(0.96);
+            background-color: #e9ecef;
         }
 
         .btn-add {
-            background-color: #f4514e;
+            background-color: #0088cc;
+            border-color: #0088cc;
             color: white;
-            flex: 1.5;
+            flex: 1.4;
         }
 
         .btn-del {
-            border-color: #999;
-            color: #666;
-            flex: 0.6;
-            padding: 10px 8px;
+            flex: 0.5;
+            color: #d93025;
         }
 
-        /* Modal (Bảng nhập liệu) */
+        /* Modal Nhập liệu */
         .modal {
             display: none;
             position: fixed;
@@ -238,9 +200,9 @@ html
         }
 
         .modal-title {
-            font-size: 20px;
+            font-size: 19px;
             font-weight: bold;
-            color: #f4514e;
+            color: #0088cc;
             text-align: center;
             margin-bottom: 4px;
         }
@@ -252,103 +214,89 @@ html
         }
 
         .form-group label {
-            font-size: 14px;
+            font-size: 13.5px;
             font-weight: 600;
             color: #333;
+        }
+
+        .form-group small {
+            font-size: 12px;
+            color: #666;
         }
 
         .form-group input, .form-group textarea {
             padding: 10px;
             border: 1px solid #ccc;
             border-radius: 8px;
-            font-size: 16px; /* Tránh iPhone tự động zoom khi bấm vào ô nhập */
+            font-size: 16px;
             width: 100%;
         }
 
         .modal-actions {
             display: flex;
             gap: 10px;
-            margin-top: 8px;
+            margin-top: 6px;
         }
     </style>
 </head>
 <body>
 
 <div class="phone-container">
-    <!-- Header -->
-    <div class="header">
-        <div class="badge-num" id="cardNumber">1.1</div>
-        <div class="badge-title" id="cardCategory">NGỮ PHÁP N3</div>
+    <div class="top-bar">
+        <span id="cardCounter">1 / 1</span>
     </div>
 
-    <!-- Body -->
     <div class="card-body">
-        <div class="row-item">
-            <div class="label" id="mainLabel">Cấu trúc:</div>
-            <div class="vocab-main" id="cardWord">うちに</div>
+        <!-- Từ vựng & Furigana -->
+        <div class="word-section">
+            <ruby class="kanji-main">
+                <span id="cardWord">大晦日</span>
+                <rt class="furigana-main" id="cardReading">おおみそか</rt>
+            </ruby>
         </div>
 
-        <div class="row-item">
-            <div class="label">Ý nghĩa :</div>
-            <div class="meaning-main" id="cardMeaning">Trong lúc, trong khi</div>
+        <!-- Ý nghĩa -->
+        <div class="meaning-section">
+            Ý nghĩa : <span id="cardMeaning">Giao thừa</span>
         </div>
 
-        <div class="formula-box" id="cardFormula">
-            Vている / Vない + うちに<br>
-            Nの / Aい / Aな + うちに
-        </div>
-
-        <div class="example-section">
-            <div class="ex-badge">例</div>
-            <div class="ex-content">
-                <div class="ex-jp" id="cardExJp">明るい<span class="highlight">うちに</span>帰ってきなさい</div>
-                <div class="ex-vi" id="cardExVi">Hãy về nhà trong lúc trời còn sáng.</div>
-            </div>
-        </div>
+        <!-- Danh sách ví dụ -->
+        <div class="examples-section" id="cardExamples"></div>
     </div>
 
-    <!-- Controls -->
+    <!-- Nút điều khiển -->
     <div class="controls">
         <button class="btn" onclick="prevCard()">◀ Trước</button>
-        <button class="btn btn-add" onclick="openModal()">+ Thêm mới</button>
+        <button class="btn btn-add" onclick="openModal()">+ Thêm từ</button>
         <button class="btn" onclick="nextCard()">Sau ▶</button>
-        <button class="btn btn-del" onclick="deleteCurrentCard()" title="Xóa thẻ này">🗑️</button>
+        <button class="btn btn-del" onclick="deleteCurrentCard()" title="Xóa">🗑️</button>
     </div>
 </div>
 
-<!-- Modal Nhập Dữ Liệu -->
+<!-- Bảng nhập từ vựng mới -->
 <div class="modal" id="addModal">
     <div class="modal-content">
-        <div class="modal-title">Thêm Từ Vựng / Ngữ Pháp</div>
-        
+        <div class="modal-title">Thêm Từ Vựng Mới</div>
+
         <div class="form-group">
-            <label>Tiêu đề trên cùng (VD: TỪ VỰNG N3, NGỮ PHÁP...)</label>
-            <input type="text" id="inCategory" value="TỪ VỰNG / NGỮ PHÁP">
+            <label>Từ vựng tiếng Nhật (*)</label>
+            <input type="text" id="inWord" placeholder="VD: 大晦日">
         </div>
 
         <div class="form-group">
-            <label>Từ vựng / Cấu trúc tiếng Nhật (*)</label>
-            <input type="text" id="inWord" placeholder="VD: うちに hoặc 諦める">
+            <label>Cách đọc Hiragana (Furigana ở trên)</label>
+            <input type="text" id="inReading" placeholder="VD: おおみそか">
         </div>
 
         <div class="form-group">
             <label>Ý nghĩa tiếng Việt (*)</label>
-            <input type="text" id="inMeaning" placeholder="VD: Trong lúc, trong khi">
+            <input type="text" id="inMeaning" placeholder="VD: Giao thừa">
         </div>
 
         <div class="form-group">
-            <label>Cách dùng / Phiên âm Hiragana (Không bắt buộc)</label>
-            <textarea id="inFormula" rows="2" placeholder="VD: Vている + うちに (hoặc ghi cách đọc Hiragana)"></textarea>
-        </div>
-
-        <div class="form-group">
-            <label>Câu ví dụ tiếng Nhật (*)</label>
-            <input type="text" id="inExJp" placeholder="VD: 明るいうちに帰ってきなさい">
-        </div>
-
-        <div class="form-group">
-            <label>Dịch nghĩa câu ví dụ (*)</label>
-            <input type="text" id="inExVi" placeholder="VD: Hãy về nhà trong lúc trời còn sáng.">
+            <label>Các câu ví dụ (*)</label>
+            <small>Mỗi ví dụ 1 dòng theo cú pháp: <b>Câu Nhật | Romaji | Nghĩa Việt</b></small>
+            <textarea id="inExamples" rows="5" placeholder="大晦日に年越しそばを食べます。 | Ōmisoka ni toshikoshi soba o tabemasu. | Vào ngày 30 Tết, tôi ăn mì Soba đón năm mới."></textarea>
         </div>
 
         <div class="modal-actions">
@@ -359,48 +307,63 @@ html
 </div>
 
 <script>
+    const defaultCards = [
+        {
+            word: "大晦日",
+            reading: "おおみそか",
+            meaning: "Giao thừa",
+            examples: [
+                {
+                    jp: "大晦日に年越しそばを食べます。",
+                    romaji: "Ōmisoka ni toshikoshi soba o tabemasu.",
+                    vi: "Vào ngày 30 Tết, tôi ăn mì Soba đón năm mới."
+                },
+                {
+                    jp: "大晦日は家族とテレビを見ます。",
+                    romaji: "Ōmisoka wa kazoku to terebi o mimasu.",
+                    vi: "Ngày cuối năm tôi xem tivi cùng gia đình."
+                },
+                {
+                    jp: "大晦日の夜、お寺の鐘が鳴ります。",
+                    romaji: "Ōmisoka no yoru, otera no kane ga narimasu.",
+                    vi: "Đêm 30 Tết, chuông chùa sẽ vang lên."
+                },
+                {
+                    jp: "もうすぐ大晦日ですね。",
+                    romaji: "Mō sugu ōmisoka desu ne.",
+                    vi: "Sắp đến ngày cuối năm rồi nhỉ."
+                }
+            ]
+        }
+    ];
+
+    let cards = JSON.parse(localStorage.getItem('jpVocabCards_v2')) || defaultCards;
+    let currentIndex = 0;
+
+    function renderCard() {
+        if (cards.length === 0) {
+            cards = [...defaultCards];
+            currentIndex = 0;
+        }
+
+        const card = cards[currentIndex];
+        document.getElementById('cardCounter').innerText = `${currentIndex + 1} / ${cards.length}`;
+        document.getElementById('cardWord').innerText = card.word;
+        document.getElementById('cardReading').innerText = card.reading || "";
+        document.getElementById('cardMeaning').innerText = card.meaning;
+
+        const exContainer = document.getElementById('cardExamples');
+        exContainer.innerHTML = "";
+
 Use code with caution.
-// Dữ liệu mẫu ban đầu (giống hệt ảnh của bạn)
-const defaultCards = [
-{
-category: "NGỮ PHÁP N3",
-word: "うちに",
-meaning: "Trong lúc, trong khi",
-formula: "Vている / Vない + うちに\nNの / Aい / Aな + うちに",
-exJp: "明るいうちに帰ってきなさい",
-exVi: "Hãy về nhà trong lúc trời còn sáng."
-}
-];
-// Lấy dữ liệu từ bộ nhớ trình duyệt (localStorage)
-let cards = JSON.parse(localStorage.getItem('jpFlashcards')) || defaultCards;
-let currentIndex = 0;
-function renderCard() {
-if (cards.length === 0) {
-cards = [...defaultCards];
-currentIndex = 0;
-}
-const card = cards[currentIndex];
-// Cập nhật số thứ tự thẻ
-document.getElementById('cardNumber').innerText = ${currentIndex + 1}/${cards.length};
-document.getElementById('cardCategory').innerText = card.category || "TIẾNG NHẬT";
-document.getElementById('cardWord').innerText = card.word;
-document.getElementById('cardMeaning').innerText = card.meaning;
-// Xử lý phần khung công thức/phiên âm (nếu bỏ trống sẽ tự ẩn đi cho gọn)
-const formulaEl = document.getElementById('cardFormula');
-if (card.formula && card.formula.trim() !== "") {
-formulaEl.style.display = "block";
-formulaEl.innerHTML = card.formula.replace(/\n/g, '
-');
-} else {
-formulaEl.style.display = "none";
-}
-// Tự động tô đỏ từ vựng/cấu trúc nếu xuất hiện trong câu ví dụ
-let highlightedEx = card.exJp;
-if (card.word && highlightedEx.includes(card.word)) {
-highlightedEx = highlightedEx.replaceAll(card.word, <span class="highlight">${card.word}</span>);
-}
-document.getElementById('cardExJp').innerHTML = highlightedEx;
-document.getElementById('cardExVi').innerText = card.exVi;
+card.examples.forEach((ex, idx) => {
+const div = document.createElement('div');
+div.className = 'example-item';
+const prefix = idx === 0 ? <span class="ex-prefix">Ví dụ :</span> : ; const romajiHtml = ex.romaji ? ` <span class="ex-romaji">(${ex.romaji})</span>` : ;
+const viHtml = ex.vi ?  <span class="ex-vi">— ${ex.vi}</span> : ``;
+div.innerHTML = ${prefix}<span class="ex-jp">${ex.jp}</span>${romajiHtml}${viHtml};
+exContainer.appendChild(div);
+});
 }
 function prevCard() {
 currentIndex = (currentIndex - 1 + cards.length) % cards.length;
@@ -417,27 +380,33 @@ function closeModal() {
 document.getElementById('addModal').classList.remove('active');
 }
 function saveCard() {
-const category = document.getElementById('inCategory').value.trim();
 const word = document.getElementById('inWord').value.trim();
+const reading = document.getElementById('inReading').value.trim();
 const meaning = document.getElementById('inMeaning').value.trim();
-const formula = document.getElementById('inFormula').value.trim();
-const exJp = document.getElementById('inExJp').value.trim();
-const exVi = document.getElementById('inExVi').value.trim();
-if (!word || !meaning || !exJp || !exVi) {
-alert("Vui lòng nhập đầy đủ các mục có dấu (*)");
+const rawExamples = document.getElementById('inExamples').value.trim();
+if (!word || !meaning || !rawExamples) {
+alert("Vui lòng nhập đầy đủ Từ vựng, Ý nghĩa và Ví dụ!");
 return;
 }
-cards.push({ category, word, meaning, formula, exJp, exVi });
-localStorage.setItem('jpFlashcards', JSON.stringify(cards));
-// Chuyển ngay tới thẻ vừa tạo
+const examples = rawExamples.split('\n')
+.map(line => line.trim())
+.filter(line => line !== "")
+.map(line => {
+const parts = line.split('|').map(p => p.trim());
+return {
+jp: parts[0] || "",
+romaji: parts[1] || "",
+vi: parts[2] || ""
+};
+});
+cards.push({ word, reading, meaning, examples });
+localStorage.setItem('jpVocabCards_v2', JSON.stringify(cards));
 currentIndex = cards.length - 1;
 renderCard();
-// Xóa trắng ô nhập cho lần sau
 document.getElementById('inWord').value = "";
+document.getElementById('inReading').value = "";
 document.getElementById('inMeaning').value = "";
-document.getElementById('inFormula').value = "";
-document.getElementById('inExJp').value = "";
-document.getElementById('inExVi').value = "";
+document.getElementById('inExamples').value = "";
 closeModal();
 }
 function deleteCurrentCard() {
@@ -445,14 +414,13 @@ if (cards.length <= 1) {
 alert("Không thể xóa thẻ cuối cùng!");
 return;
 }
-if (confirm("Bạn có chắc muốn xóa thẻ này không?")) {
+if (confirm("Xóa từ vựng này?")) {
 cards.splice(currentIndex, 1);
-localStorage.setItem('jpFlashcards', JSON.stringify(cards));
+localStorage.setItem('jpVocabCards_v2', JSON.stringify(cards));
 if (currentIndex >= cards.length) {
 currentIndex = cards.length - 1;
 }
 renderCard();
 }
 }
-// Khởi chạy lần đầu
 renderCard();

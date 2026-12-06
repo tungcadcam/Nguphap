@@ -13,6 +13,7 @@ html
             margin: 0;
             padding: 0;
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            -webkit-tap-highlight-color: transparent;
         }
 
         body {
@@ -24,7 +25,6 @@ html
             overflow-x: hidden;
         }
 
-        /* Khung chuẩn tỷ lệ 9:16 cho iPhone */
         .phone-container {
             width: 100vw;
             max-width: 430px;
@@ -40,7 +40,6 @@ html
             box-shadow: 0 10px 30px rgba(0,0,0,0.5);
         }
 
-        /* Chỉ số thẻ góc trên */
         .top-bar {
             display: flex;
             justify-content: flex-end;
@@ -49,7 +48,6 @@ html
             font-weight: 600;
         }
 
-        /* Nội dung chính */
         .card-body {
             flex-grow: 1;
             display: flex;
@@ -59,7 +57,6 @@ html
             padding: 10px 0;
         }
 
-        /* Khu vực Từ vựng & Furigana */
         .word-section {
             text-align: center;
             margin-bottom: 24px;
@@ -72,7 +69,7 @@ html
         .kanji-main {
             font-size: 48px;
             font-weight: 500;
-            color: #d93025; /* Màu đỏ giống ảnh mẫu */
+            color: #d93025;
             letter-spacing: 3px;
             line-height: 1.2;
         }
@@ -85,17 +82,15 @@ html
             margin-bottom: 4px;
         }
 
-        /* Khu vực Ý nghĩa */
         .meaning-section {
             text-align: center;
             font-size: 23px;
             font-weight: 600;
-            color: #0088cc; /* Màu xanh dương giống ảnh mẫu */
+            color: #0088cc;
             margin-bottom: 28px;
             line-height: 1.4;
         }
 
-        /* Khu vực Ví dụ */
         .examples-section {
             font-size: 16.5px;
             line-height: 1.65;
@@ -129,7 +124,6 @@ html
             color: #222;
         }
 
-        /* Thanh điều khiển dưới cùng */
         .controls {
             display: flex;
             justify-content: space-between;
@@ -137,20 +131,22 @@ html
             gap: 8px;
             padding-top: 14px;
             border-top: 1px solid #eee;
+            position: relative;
+            z-index: 10;
         }
 
         .btn {
             background-color: #f8f9fa;
             border: 1px solid #ddd;
             color: #333;
-            padding: 11px 12px;
+            padding: 12px 10px;
             border-radius: 10px;
             font-size: 15px;
             font-weight: 600;
             cursor: pointer;
-            transition: all 0.15s;
             flex: 1;
             text-align: center;
+            touch-action: manipulation;
         }
 
         .btn:active {
@@ -170,7 +166,6 @@ html
             color: #d93025;
         }
 
-        /* Modal Nhập liệu */
         .modal {
             display: none;
             position: fixed;
@@ -178,7 +173,7 @@ html
             background: rgba(0,0,0,0.6);
             justify-content: center;
             align-items: center;
-            z-index: 100;
+            z-index: 999;
             padding: 16px;
         }
 
@@ -247,7 +242,6 @@ html
     </div>
 
     <div class="card-body">
-        <!-- Từ vựng & Furigana -->
         <div class="word-section">
             <ruby class="kanji-main">
                 <span id="cardWord">大晦日</span>
@@ -255,25 +249,21 @@ html
             </ruby>
         </div>
 
-        <!-- Ý nghĩa -->
         <div class="meaning-section">
             Ý nghĩa : <span id="cardMeaning">Giao thừa</span>
         </div>
 
-        <!-- Danh sách ví dụ -->
         <div class="examples-section" id="cardExamples"></div>
     </div>
 
-    <!-- Nút điều khiển -->
     <div class="controls">
-        <button class="btn" onclick="prevCard()">◀ Trước</button>
-        <button class="btn btn-add" onclick="openModal()">+ Thêm từ</button>
-        <button class="btn" onclick="nextCard()">Sau ▶</button>
-        <button class="btn btn-del" onclick="deleteCurrentCard()" title="Xóa">🗑️</button>
+        <button type="button" class="btn" id="btnPrev">◀ Trước</button>
+        <button type="button" class="btn btn-add" id="btnOpenModal">+ Thêm từ</button>
+        <button type="button" class="btn" id="btnNext">Sau ▶</button>
+        <button type="button" class="btn btn-del" id="btnDel" title="Xóa">🗑️</button>
     </div>
 </div>
 
-<!-- Bảng nhập từ vựng mới -->
 <div class="modal" id="addModal">
     <div class="modal-content">
         <div class="modal-title">Thêm Từ Vựng Mới</div>
@@ -295,13 +285,13 @@ html
 
         <div class="form-group">
             <label>Các câu ví dụ (*)</label>
-            <small>Mỗi ví dụ 1 dòng theo cú pháp: <b>Câu Nhật | Romaji | Nghĩa Việt</b></small>
-            <textarea id="inExamples" rows="5" placeholder="大晦日に年越しそばを食べます。 | Ōmisoka ni toshikoshi soba o tabemasu. | Vào ngày 30 Tết, tôi ăn mì Soba đón năm mới."></textarea>
+            <small>Mỗi ví dụ 1 dòng: <b>Câu Nhật | Romaji | Nghĩa Việt</b></small>
+            <textarea id="inExamples" rows="4" placeholder="大晦日に年越しそばを食べます。 | Ōmisoka ni toshikoshi soba o tabemasu. | Vào ngày 30 Tết, tôi ăn mì Soba đón năm mới."></textarea>
         </div>
 
         <div class="modal-actions">
-            <button class="btn" onclick="closeModal()">Hủy</button>
-            <button class="btn btn-add" onclick="saveCard()">Lưu thẻ</button>
+            <button type="button" class="btn" id="btnCloseModal">Hủy</button>
+            <button type="button" class="btn btn-add" id="btnSaveCard">Lưu thẻ</button>
         </div>
     </div>
 </div>
@@ -337,17 +327,22 @@ html
         }
     ];
 
-    let cards = JSON.parse(localStorage.getItem('jpVocabCards_v2')) || defaultCards;
+    let cards = defaultCards;
+    try {
+        const saved = localStorage.getItem('jpVocabCards_v3');
+        if (saved) cards = JSON.parse(saved);
+    } catch (e) {}
+
     let currentIndex = 0;
 
     function renderCard() {
-        if (cards.length === 0) {
+        if (!cards || cards.length === 0) {
             cards = [...defaultCards];
             currentIndex = 0;
         }
 
         const card = cards[currentIndex];
-        document.getElementById('cardCounter').innerText = `${currentIndex + 1} / ${cards.length}`;
+        document.getElementById('cardCounter').innerText = (currentIndex + 1) + " / " + cards.length;
         document.getElementById('cardWord').innerText = card.word;
         document.getElementById('cardReading').innerText = card.reading || "";
         document.getElementById('cardMeaning').innerText = card.meaning;
@@ -355,31 +350,33 @@ html
         const exContainer = document.getElementById('cardExamples');
         exContainer.innerHTML = "";
 
+        card.examples.forEach(function(ex, idx) {
+            const div = document.createElement('div');
+            div.className = 'example-item';
+
+            const prefix = idx === 0 ? '<span class="ex-prefix">Ví dụ :</span>' : '';
 Use code with caution.
-card.examples.forEach((ex, idx) => {
-const div = document.createElement('div');
-div.className = 'example-item';
-const prefix = idx === 0 ? <span class="ex-prefix">Ví dụ :</span> : ; const romajiHtml = ex.romaji ? ` <span class="ex-romaji">(${ex.romaji})</span>` : ;
-const viHtml = ex.vi ?  <span class="ex-vi">— ${ex.vi}</span> : ``;
-div.innerHTML = ${prefix}<span class="ex-jp">${ex.jp}</span>${romajiHtml}${viHtml};
+const romajiHtml = ex.romaji ? ' (' + ex.romaji + ')' : '';
+const viHtml = ex.vi ? ' — ' + ex.vi + '' : '';
+div.innerHTML = prefix + '' + ex.jp + '' + romajiHtml + viHtml;
 exContainer.appendChild(div);
 });
 }
-function prevCard() {
+document.getElementById('btnPrev').addEventListener('click', function() {
 currentIndex = (currentIndex - 1 + cards.length) % cards.length;
 renderCard();
-}
-function nextCard() {
+});
+document.getElementById('btnNext').addEventListener('click', function() {
 currentIndex = (currentIndex + 1) % cards.length;
 renderCard();
-}
-function openModal() {
+});
+document.getElementById('btnOpenModal').addEventListener('click', function() {
 document.getElementById('addModal').classList.add('active');
-}
-function closeModal() {
+});
+document.getElementById('btnCloseModal').addEventListener('click', function() {
 document.getElementById('addModal').classList.remove('active');
-}
-function saveCard() {
+});
+document.getElementById('btnSaveCard').addEventListener('click', function() {
 const word = document.getElementById('inWord').value.trim();
 const reading = document.getElementById('inReading').value.trim();
 const meaning = document.getElementById('inMeaning').value.trim();
@@ -389,38 +386,41 @@ alert("Vui lòng nhập đầy đủ Từ vựng, Ý nghĩa và Ví dụ!");
 return;
 }
 const examples = rawExamples.split('\n')
-.map(line => line.trim())
-.filter(line => line !== "")
-.map(line => {
-const parts = line.split('|').map(p => p.trim());
+.map(function(line) { return line.trim(); })
+.filter(function(line) { return line !== ""; })
+.map(function(line) {
+const parts = line.split('|').map(function(p) { return p.trim(); });
 return {
 jp: parts[0] || "",
 romaji: parts[1] || "",
 vi: parts[2] || ""
 };
 });
-cards.push({ word, reading, meaning, examples });
-localStorage.setItem('jpVocabCards_v2', JSON.stringify(cards));
+cards.push({ word: word, reading: reading, meaning: meaning, examples: examples });
+try {
+localStorage.setItem('jpVocabCards_v3', JSON.stringify(cards));
+} catch (e) {}
 currentIndex = cards.length - 1;
 renderCard();
 document.getElementById('inWord').value = "";
 document.getElementById('inReading').value = "";
 document.getElementById('inMeaning').value = "";
 document.getElementById('inExamples').value = "";
-closeModal();
-}
-function deleteCurrentCard() {
+document.getElementById('addModal').classList.remove('active');
+});
+document.getElementById('btnDel').addEventListener('click', function() {
 if (cards.length <= 1) {
 alert("Không thể xóa thẻ cuối cùng!");
 return;
 }
 if (confirm("Xóa từ vựng này?")) {
 cards.splice(currentIndex, 1);
-localStorage.setItem('jpVocabCards_v2', JSON.stringify(cards));
+try {
+localStorage.setItem('jpVocabCards_v3', JSON.stringify(cards));
+} catch (e) {}
 if (currentIndex >= cards.length) {
 currentIndex = cards.length - 1;
 }
 renderCard();
 }
-}
-renderCard();
+});

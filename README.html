@@ -1,0 +1,531 @@
+Mình đã hiểu ý bạn! Bạn đang làm một ứng dụng Flashcard học Ngữ pháp N1 dựa trên mẫu giao diện học Kanji của bạn, nhưng khi dán mảng n1GrammarList vào trong vocabList thì bị lỗi cú pháp và chưa khớp với các thẻ HTML/JS.
+Dưới đây là file HTML hoàn chỉnh đã được mình chỉnh sửa lại toàn bộ giao diện (cỡ chữ, màu sắc, bố cục mặt trước/mặt sau), sửa lỗi cú pháp mảng dữ liệu và tích hợp đầy đủ 42 mẫu ngữ pháp N1 vào để bạn chạy ngay lập tức:
+html
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <title>Flashcard Ngữ Pháp N1</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: #f2f4f8;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      padding: 20px;
+      color: #1c1e21;
+    }
+    .header {
+      margin-bottom: 16px;
+      text-align: center;
+    }
+    .header h1 {
+      font-size: 22px;
+      font-weight: 700;
+      color: #2c3e50;
+    }
+    .counter {
+      font-size: 14px;
+      color: #7f8c8d;
+      margin-top: 4px;
+    }
+    /* Vùng chứa thẻ 3D */
+    .scene {
+      width: 100%;
+      max-width: 360px;
+      height: 410px;
+      perspective: 1000px;
+      margin-bottom: 20px;
+    }
+    .card {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      transition: transform 0.5s cubic-bezier(0.4, 0.2, 0.2, 1);
+      transform-style: preserve-3d;
+      cursor: pointer;
+    }
+    .card.is-flipped {
+      transform: rotateY(180deg);
+    }
+    .card-face {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      background: #ffffff;
+      border-radius: 24px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      text-align: center;
+      overflow-y: auto;
+    }
+    .card-face-back {
+      transform: rotateY(180deg);
+      background: #ffffff;
+      border: 2px solid #3498db;
+      justify-content: flex-start;
+      padding-top: 28px;
+    }
+    /* Cỡ chữ mặt trước cho mẫu ngữ pháp */
+    .grammar-title {
+      font-size: 28px;
+      font-weight: 700;
+      color: #2c3e50;
+      line-height: 1.4;
+      word-break: keep-all;
+    }
+    .hint {
+      font-size: 13px;
+      color: #95a5a6;
+      position: absolute;
+      bottom: 20px;
+    }
+    /* Cỡ chữ mặt sau */
+    .usage-badge {
+      font-size: 13px;
+      color: #c0392b;
+      background-color: #fdedec;
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-weight: 600;
+      margin-bottom: 14px;
+      width: 100%;
+      line-height: 1.4;
+    }
+    .meaning {
+      font-size: 17px;
+      font-weight: 700;
+      color: #2c3e50;
+      margin-bottom: 16px;
+      line-height: 1.4;
+    }
+    .example {
+      font-size: 14.5px;
+      color: #444;
+      background: #f8f9fa;
+      padding: 12px 14px;
+      border-radius: 12px;
+      width: 100%;
+      line-height: 1.5;
+      text-align: left;
+      border-left: 4px solid #3498db;
+    }
+    /* Khu vực nút bấm */
+    .controls {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      width: 100%;
+      max-width: 360px;
+    }
+    button {
+      border: none;
+      border-radius: 14px;
+      padding: 14px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.1s, opacity 0.2s;
+    }
+    button:active {
+      transform: scale(0.96);
+    }
+    .btn-speak {
+      background-color: #e8f4fd;
+      color: #2980b9;
+      grid-column: span 2;
+    }
+    .btn-prev, .btn-next {
+      background-color: #ecf0f1;
+      color: #2c3e50;
+    }
+    .btn-flip {
+      background-color: #2c3e50;
+      color: #ffffff;
+    }
+    .btn-random {
+      background-color: #27ae60;
+      color: #ffffff;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="header">
+    <h1>Ngữ Pháp JLPT N1</h1>
+    <div class="counter" id="counter">Mẫu 1 / 42</div>
+  </div>
+
+  <div class="scene">
+    <div class="card" id="flashcard" onclick="flipCard()">
+      <!-- Mặt trước -->
+      <div class="card-face card-face-front">
+        <div class="grammar-title" id="grammar-text">～あっての～</div>
+        <div class="hint">Chạm vào thẻ để xem cách dùng & ví dụ</div>
+      </div>
+      <!-- Mặt sau -->
+      <div class="card-face card-face-back">
+        <div class="usage-badge" id="usage-text">Danh từ + あっての + Danh từ</div>
+        <div class="meaning" id="meaning-text">Chính vì có A nên mới có B.</div>
+        <div class="example" id="example-text">どんなに有名でも、お客様あってのお店です。<br>(Cho dù nổi tiếng đến mấy, có khách hàng mới có nhà hàng.)</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="controls">
+    <button class="btn-speak" onclick="speakExample()">🔊 Đọc câu ví dụ</button>
+    <button class="btn-prev" onclick="prevCard()">⬅️ Trước</button>
+    <button class="btn-next" onclick="nextCard()">Tiếp ➡️</button>
+    <button class="btn-flip" onclick="flipCard()">🔄 Lật thẻ</button>
+    <button class="btn-random" onclick="nextRandomCard()">🔀 Ngẫu nhiên</button>
+  </div>
+
+  <script>
+    const n1GrammarList = [
+      {
+        grammar: "～あっての～",
+        usage: "Danh từ + あっての + Danh từ",
+        meaning: "Chính vì có A nên mới có B (Nếu không có A thì cũng chẳng có B).",
+        example: "どんなに有名でも、お客様あってのお店です。\n(Cho dù nổi tiếng đến mấy, có khách hàng mới có nhà hàng.)"
+      },
+      {
+        grammar: "～いかんで / ～いかんでは / ～いかんによっては",
+        usage: "Danh từ (の) + いかんで / いかんでは / いかんによっては",
+        meaning: "Tùy theo A như thế nào mà B.",
+        example: "検査の結果いかんでは、手術するかもしれない。\n(Tùy theo kết quả kiểm tra mà có thể phải phẫu thuật.)"
+      },
+      {
+        grammar: "～のいかんによらず / ～のいかんにかかわらず",
+        usage: "Danh từ + のいかんによらず / のいかんにかかわらず",
+        meaning: "Không liên quan, dù A có thế nào đi nữa thì vẫn B.",
+        example: "結果のいかんにかかわらず、必ず報告してください。\n(Dù kết quả thế nào cũng hãy báo cáo.)"
+      },
+      {
+        grammar: "～う(よう)が / ～う(よう)と",
+        usage: "Động từ thể ý chí (意向形) + が / と",
+        meaning: "Cho dù A, thì vẫn B.",
+        example: "彼が困ろうが、私には関係がない。\n(Dù anh ta khốn khổ thế nào, tôi chẳng liên quan gì.)"
+      },
+      {
+        grammar: "～う(よう)が～まいが / ～う(よう)と～まいと",
+        usage: "Động từ thể ý chí + が/と + Động từ (Từ điển / Nhóm 2 bỏ る / まい) + まいが/まいと",
+        meaning: "Cho dù A hay không A thì vẫn B.",
+        example: "彼が来ようが来まいが、時間になったら出発します。\n(Anh ta có đến hay không cũng thế, đến giờ là xuất phát.)"
+      },
+      {
+        grammar: "～う(よう)にも～ない",
+        usage: "Động từ thể ý chí + にも + Động từ thể khả năng (phủ định) (Không dùng với động từ vô ý chí)",
+        meaning: "Có lý do nào đó nên dù muốn làm A cũng không làm được.",
+        example: "仕事が終わらないから、帰ろうにも帰れない。\n(Công việc chưa xong nên muốn về cũng không về được.)"
+      },
+      {
+        grammar: "～限りだ",
+        usage: "Tính từ đuôi い / Tính từ đuôi な (な) + 限りだ",
+        meaning: "Vô cùng A, A đến tột độ (Thường đi với từ chỉ cảm xúc).",
+        example: "こんなに盛大な結婚式を挙げることができて、うれしい限りです。\n(Tổ chức được lễ cưới hoành tráng thế này, còn gì vui sướng bằng.)"
+      },
+      {
+        grammar: "～たが最後",
+        usage: "Động từ thể た + が最後",
+        meaning: "Một khi đã A thì chắc chắn dẫn đến kết quả xấu B, không thể ngăn lại được.",
+        example: "彼女に秘密を話したが最後、クラス中の人に知られてしまうよ。\n(Nếu mà nói với cô ta bí mật thì cả lớp sẽ biết hết đấy.)"
+      },
+      {
+        grammar: "～かたがた",
+        usage: "Danh từ + かたがた",
+        meaning: "Tiện làm việc A thì làm luôn việc B (Mang sắc thái trang trọng).",
+        example: "結婚の報告かたがた、恩師を訪ねた。\n(Tiện thể đi báo tin kết hôn, tôi đã đến thăm thầy giáo cũ.)"
+      },
+      {
+        grammar: "～かたわら",
+        usage: "Danh từ + の / Động từ thể từ điển + かたわら",
+        meaning: "Trong lúc làm công việc chính A, tranh thủ làm thêm việc phụ B.",
+        example: "彼は勉学のかたわら、アルバイトをしている。\n(Anh ấy vừa đi học, vừa làm thêm.)"
+      },
+      {
+        grammar: "～がてら",
+        usage: "Danh từ / Động từ thể ます (bỏ ます) + がてら",
+        meaning: "Vừa làm A, tiện thể làm luôn B.",
+        example: "家が近いですから散歩がてら遊びに来てください。\n(Nhà gần nên tiện khi đi dạo, anh đến chơi nhé.)"
+      },
+      {
+        grammar: "～が早いか",
+        usage: "Động từ thể từ điển + が早いか",
+        meaning: "Ngay sau khi A vừa xảy ra thì B lập tức xảy ra.",
+        example: "ベルが鳴るが早いか、彼女は受話器を取った。\n(Chuông vừa rung lên cái là cô ấy nhấc ngay ống nghe điện thoại.)"
+      },
+      {
+        grammar: "～からある / ～からの / ～からする",
+        usage: "Số từ (lượng, khoảng cách, giá tiền) + からある / からの + Danh từ / からする",
+        meaning: "Trên, hơn mức A (Nhấn mạnh số lượng lớn, giá trị cao).",
+        example: "ここから東京までは、100キロからある。\n(Từ đây đến Tokyo thì hơn 100 cây số.)"
+      },
+      {
+        grammar: "～きらいがある",
+        usage: "Danh từ + の / Động từ thể từ điển + きらいがある",
+        meaning: "Có khuynh hướng, thói quen xấu là A.",
+        example: "彼は人の話を聞かないきらいがある。\n(Anh ta có vẻ không thích nghe người khác nói.)"
+      },
+      {
+        grammar: "～極まる / ～極まりない",
+        usage: "Tính từ đuôi な (bỏ な) + 極まる / 極まりない",
+        meaning: "Cực kỳ A, A đến tột cùng (Thường dùng với ý nghĩa tiêu cực).",
+        example: "彼の態度は、失礼極まりない。\n(Thái độ của anh ta rất là vô lễ.)"
+      },
+      {
+        grammar: "～ごとき / ～ごとく",
+        usage: "Danh từ + の / Động từ thể thông thường + ごとき / ごとく",
+        meaning: "Giống như A (Mang sắc thái văn viết cổ; đi với người thì mang ý khinh miệt hoặc khiêm nhường).",
+        example: "私ごときに、そんな大役は、とてもできません。\n(Như tôi thì trọng trách lớn thế không thể làm được.)"
+      },
+      {
+        grammar: "～こととて",
+        usage: "Danh từ + の / Thể thông thường + こととて",
+        meaning: "Vì lý do, hoàn cảnh A nên B (Cách nói trang trọng, hơi cổ, thường dùng khi xin lỗi/giải thích).",
+        example: "休み中のこととてご連絡が遅れ、たいへん失礼いたしました。\n(Do đang trong kỳ nghỉ nên liên lạc chậm trễ, xin thành thật cáo lỗi.)"
+Use code with caution.
+},
+{
+grammar: "～ことなしに",
+usage: "Động từ thể từ điển + ことなしに",
+meaning: "Làm B mà không hề làm A.",
+example: "日曜日も休むことなしに働いた。\n(Làm việc không cả nghỉ Chủ Nhật.)"
+},
+{
+grammar: "～始末だ",
+usage: "Động từ thể từ điển + 始末だ",
+meaning: "Cuối cùng thì đã dẫn đến kết cục tồi tệ là A.",
+example: "事業を始めたが失敗して借金だけが残る始末だった。\n(Khởi nghiệp thất bại, kết cục chỉ còn lại toàn những khoản nợ.)"
+},
+{
+grammar: "～ずくめ",
+usage: "Danh từ + ずくめ",
+meaning: "Toàn bộ, hoàn toàn là A (Không có gì khác ngoài A).",
+example: "黒ずくめのファッションが流行した。\n(Thời trang toàn bộ màu đen đã thịnh hành.)"
+},
+{
+grammar: "～ずにはおかない",
+usage: "Động từ thể ない (bỏ ない) + ずにはおかない (する → せずにはおかない)",
+meaning: "Nhất định, thế nào cũng sẽ làm A / khiến cho người khác phải A.",
+example: "命がけで主人を守った盲導犬の話は人々を感動させずにはおかなかった。\n(Câu chuyện về chú chó dẫn đường bảo vệ chủ lúc nguy cấp ắt hẳn đã làm xúc động nhiều người.)"
+},
+{
+grammar: "～ずにはすまない",
+usage: "Động từ thể ない (bỏ ない) + ずにはすまない (する → せずにはすまない)",
+meaning: "Không làm A thì không xong / Bắt buộc phải làm A (về mặt đạo đức, xã hội).",
+example: "私が悪かったのだから、あやまらずにはすまないと思う。\n(Vì tôi đã không tốt nên không xin lỗi không được.)"
+},
+{
+grammar: "～すら / ～ですら",
+usage: "Danh từ (Trợ từ) + すら / Danh từ + ですら",
+meaning: "Đến cả A cũng... (Nhấn mạnh ví dụ cực đoan).",
+example: "あの子は、自分の名前すら書けない。\n(Đứa bé kia thì đến tên của mình cũng không viết được.)"
+},
+{
+grammar: "～そばから",
+usage: "Động từ thể từ điển / Thể た + そばから",
+meaning: "Vừa mới làm xong A thì B lại xảy ra ngay (khiến kết quả của A biến mất).",
+example: "彼は私が教えるそばから、忘れてしまう。\n(Anh ta tôi vừa dạy xong đã quên mất ngay.)"
+},
+{
+grammar: "ただ～のみ / ただ～のみならず",
+usage: "ただ + Danh từ / Thể thông thường + のみ / のみならず",
+meaning: "Chỉ là A / Không chỉ là A mà còn...",
+example: "彼はただ外見のみならず、性格もいい。\n(Anh ấy không chỉ có bề ngoài mà tính cách cũng tốt.)"
+},
+{
+grammar: "～たところで",
+usage: "Động từ thể た + ところで",
+meaning: "Dù có làm A đi chăng nữa thì cũng B (vô ích, không có tác dụng).",
+example: "急いで行ったところで、もう間に合わない。\n(Nếu có đi gấp cũng chẳng kịp nữa.)"
+},
+{
+grammar: "～だに",
+usage: "Danh từ (に) / Động từ thể từ điển + だに",
+meaning: "Chỉ cần nghĩ/tưởng tượng đến A thôi cũng đã B (Thường đi với các từ chỉ suy nghĩ).",
+example: "あの火事の夜のことは思い出すだにおそろしい。\n(Về đêm hỏa hoạn đó, chỉ nghĩ đến thôi đã thấy đáng sợ rồi.)"
+},
+{
+grammar: "～たりとも",
+usage: "Số từ nhỏ nhất (1分, 1円...) + たりとも + Phủ định",
+meaning: "Dù chỉ một chút (A) cũng không...",
+example: "入試まであと3日。1秒たりとも無駄にはできない。\n(Kỳ thi tuyển sinh chỉ còn 3 ngày. Không được lãng phí dù chỉ 1 giây.)"
+},
+{
+grammar: "～たるもの(者)",
+usage: "Danh từ (chỉ người, nghề nghiệp, chức vụ) + たるもの(者)",
+meaning: "Đã mang tư cách, cương vị là A thì đương nhiên phải B.",
+example: "医者たる者は、患者の秘密を守るべきだ。\n(Đã là thầy thuốc thì phải giữ bí mật của bệnh nhân.)"
+},
+{
+grammar: "～つ～つ",
+usage: "Động từ thể ます (bỏ ます) + つ + Động từ thể ます (bỏ ます) + つ",
+meaning: "Lặp đi lặp lại hai hành động đối lập hoặc giằng co lẫn nhau.",
+example: "ゴール目前でトップを争い、抜きつ抜かれつの激しいレースになった。\n(Cuộc chiến giành ngôi đầu ngay trước đích trở thành cuộc đua vượt qua vượt lại kịch liệt.)"
+},
+{
+grammar: "～っぱなし",
+usage: "Động từ thể ます (bỏ ます) + っぱなし",
+meaning: "Cứ để nguyên trạng thái A mà không dọn dẹp hay xử lý (Mang ý chê trách).",
+example: "玄関のドアを開けっぱなしにしないでください。虫が入ってくるから。\n(Đừng để mở cửa chính mãi thế, vì côn trùng sẽ bay vào.)"
+},
+{
+grammar: "～であれ / ～であれ～であれ",
+usage: "Danh từ + であれ (+ Danh từ + であれ)",
+meaning: "Dù là A / Dù là A hay B đi nữa thì vẫn...",
+example: "男であれ女であれ、不況の今は就職することは難しい。\n(Dù là nam hay nữ, thời buổi kinh tế suy thoái này thì tìm việc thật khó.)"
+},
+{
+grammar: "～てからというもの",
+usage: "Động từ thể て + からというもの",
+meaning: "Kể từ sau mốc sự kiện A thì trạng thái B thay đổi hẳn và kéo dài liên tục.",
+example: "漢方薬を飲みはじめてからというもの、体調がいい。\n(Từ lúc bắt đầu uống thuốc Đông y, tình trạng sức khỏe tốt hẳn lên.)"
+},
+{
+grammar: "～でなくてなんだろう",
+usage: "Danh từ + でなくてなんだろう(何だろう)",
+meaning: "Không phải A thì là cái gì cơ chứ (Khẳng định mạnh mẽ chắc chắn là A).",
+example: "彼女に対する気持ちが、愛でなくて何だろう。\n(Tình cảm dành cho cô ấy, không phải tình yêu thì là gì nhỉ?)"
+},
+{
+grammar: "～ではあるまいし",
+usage: "Danh từ + ではあるまいし / じゃあるまいし",
+meaning: "Có phải là A đâu cơ chứ (Vì không phải A nên không thể có chuyện B).",
+example: "赤ちゃんではあるまいし、自分のことは自分でしなさい。\n(Có phải em bé đâu cơ chứ, việc của mình thì tự làm đi.)"
+},
+{
+grammar: "～てやまない",
+usage: "Động từ thể て (願う, 祈る, 期待する...) + やまない / やみません",
+meaning: "Hết lòng, không ngừng cầu chúc / mong mỏi / kỳ vọng...",
+example: "卒業生の活躍を期待してやまない。\n(Luôn kỳ vọng vào sự thành đạt của các sinh viên tốt nghiệp.)"
+},
+{
+grammar: "～と相まって",
+usage: "Danh từ + と相まって",
+meaning: "Kết hợp cùng với yếu tố A, tạo nên kết quả tốt hơn nữa.",
+example: "昨日は日曜だったので、好天と相まって人出が多かった。\n(Hôm qua là Chủ Nhật, kết hợp thêm thời tiết đẹp nên lượng người ra đường rất đông.)"
+},
+{
+grammar: "～とあって / ～とあれば / ～とあっては",
+usage: "Thể thông thường / Danh từ + とあって / とあれば / とあっては",
+meaning: "Vì lý do đặc biệt là A nên B / Nếu là vì A thì B.",
+example: "社長の命令とあっては、聞かないわけにはいかない。\n(Nếu đã là mệnh lệnh của giám đốc thì không nghe không được.)"
+},
+{
+grammar: "～といい～といい",
+usage: "Danh từ + といい + Danh từ + といい",
+meaning: "Nói về A cũng tốt mà B cũng tốt (Đánh giá tổng thể dựa trên nhiều khía cạnh).",
+example: "そのレストランは料理といいサービスといい申し分なかった。\n(Nhà hàng đó từ món ăn cho đến dịch vụ đều không có gì để chê.)"
+},
+{
+grammar: "～というところだ / ～といったところだ",
+usage: "Danh từ (số lượng, mức độ) + というところだ / といったところだ",
+meaning: "Đại khái tầm cỡ A, nhiều nhất/ít nhất cũng chỉ khoảng A.",
+example: "私の成績ではその大学には、合格ラインぎりぎりといったところだろう。\n(Với thành tích của tôi thì vào trường đại học đó chắc chỉ ở mức sít sao điểm đỗ.)"
+},
+{
+grammar: "～といえども",
+usage: "Danh từ / Thể thông thường + といえども",
+meaning: "Tuy là A nhưng / Dù cho là A đi chăng nữa thì vẫn B.",
+example: "親といえども、子どもの将来を勝手に決めることはできない。\n(Dù là bố mẹ đi chăng nữa cũng không thể tự ý quyết định tương lai của con cái.)"
+},
+{
+grammar: "～といったらない / ～といったらありゃしない",
+usage: "Tính từ / Động từ thể thông thường + といったらない / といったらありゃしない",
+meaning: "Cực kỳ A, A không còn gì để diễn tả hết được.",
+example: "こんなに急いでいるときに車が故障してしまうなんて、腹立たしいといったらない。\n(Lúc đang vội thế này mà xe lại hỏng, tức điên lên không chịu nổi.)"
+},
+{
+grammar: "～と思いきや",
+usage: "Thể thông thường / Danh từ (だ) + と思いきや",
+meaning: "Cứ tưởng là A nhưng hóa ra kết quả lại trái ngược hoàn toàn là B.",
+example: "先生に呼ばれたので、またしかられると思いきや、めずらしくほめられた。\n(Bị thầy gọi nên cứ tưởng lại bị mắng, ai ngờ hiếm hoi lắm lại được khen.)"
+},
+{
+grammar: "～ときたら",
+usage: "Danh từ + ときたら",
+meaning: "Nói về A thì... (Thường dùng để phàn nàn, trách móc hoặc chê bai đối tượng A).",
+example: "うちの息子ときたら、毎日ゲームばかりして全然勉強しない。\n(Nói đến thằng con trai nhà tôi thì, ngày nào cũng chỉ chơi game, chẳng chịu học hành gì cả.)"
+}
+];
+let currentIndex = 0;
+const cardElement = document.getElementById("flashcard");
+function renderCard(index) {
+const item = n1GrammarList[index];
+document.getElementById("counter").textContent = Mẫu ${index + 1} / ${n1GrammarList.length};
+document.getElementById("grammar-text").textContent = item.grammar;
+document.getElementById("usage-text").textContent = item.usage;
+document.getElementById("meaning-text").textContent = item.meaning;
+document.getElementById("example-text").innerHTML = item.example.replace(/\n/g, "
+");
+// Lật lại mặt trước mỗi khi đổi thẻ mới
+cardElement.classList.remove("is-flipped");
+}
+function flipCard() {
+cardElement.classList.toggle("is-flipped");
+}
+function nextCard() {
+currentIndex = (currentIndex + 1) % n1GrammarList.length;
+renderCard(currentIndex);
+}
+function prevCard() {
+currentIndex = (currentIndex - 1 + n1GrammarList.length) % n1GrammarList.length;
+renderCard(currentIndex);
+}
+function nextRandomCard() {
+if (n1GrammarList.length <= 1) return;
+let randomIndex;
+do {
+randomIndex = Math.floor(Math.random() * n1GrammarList.length);
+} while (randomIndex === currentIndex);
+currentIndex = randomIndex;
+renderCard(currentIndex);
+}
+function speakExample() {
+// Tách lấy câu tiếng Nhật (dòng đầu tiên trước dấu xuống dòng \n) để đọc phát âm chuẩn
+const japaneseSentence = n1GrammarList[currentIndex].example.split("\n")[0];
+if ('speechSynthesis' in window) {
+window.speechSynthesis.cancel();
+const utterance = new SpeechSynthesisUtterance(japaneseSentence);
+utterance.lang = 'ja-JP';
+utterance.rate = 0.9; // Tốc độ đọc vừa phải để dễ nghe
+window.speechSynthesis.speak(utterance);
+} else {
+alert("Trình duyệt của bạn không hỗ trợ đọc giọng nói.");
+}
+}
+// Khởi tạo thẻ đầu tiên khi mở trang
+renderCard(currentIndex);
+
+
+
+### Các điểm mình đã tối ưu giúp bạn:
+1. **Sửa lỗi dữ liệu & hàm JS:** Thay toàn bộ các trường `kanji`, `hiragana`, `hanviet` thành `grammar`, `usage`, `meaning`, `example` và sửa lỗi lồng mảng `const vocabList = [ const n1GrammarList = [` trong code cũ của bạn.
+2. **Tối ưu đọc phát âm (`🔊 Đọc câu ví dụ`):** Vì mẫu ngữ pháp có chứa dấu gạch ngang `～` và ngoặc chú thích, hàm đọc sẽ tự động trích xuất **câu ví dụ tiếng Nhật** ở mặt sau để đọc thành câu hoàn chỉnh giúp bạn luyện nghe luôn.
+3. **Thêm nút `⬅️ Trước` / `Tiếp ➡️`:** Giúp bạn học lần lượt từ đầu đến cuối danh sách dễ dàng bên cạnh nút `🔀 Ngẫu nhiên`.
+
+<FollowUp>
+Bạn có muốn mình thêm tính năng nào cho web Flashcard này không (ví dụ: **lọc theo bài**, **đánh dấu mẫu đã thuộc**, hoặc **nạp thêm phần PDF còn lại** nếu bạn có file mới)?
+</FollowUp>

@@ -244,3 +244,61 @@
       { grammar: "～ことなしに", usage: "Động từ thể từ điển + ことなしに", meaning: "Làm B mà không hề làm A.", example: "日曜日も休むことなしに働いた。\n(Làm việc không cả nghỉ Chủ Nhật.)" },
       { grammar: "～始末だ", usage: "Động từ thể từ điển + 始末だ", meaning: "Cuối cùng thì đã dẫn đến kết cục tồi tệ là A.", example: "事業を始めたが失敗して借金だけが残る始末だった。\n(Khởi nghiệp thất bại, kết cục chỉ còn lại toàn những khoản nợ.)" },
       { grammar: "～ずくめ", usage: "Danh từ + ずくめ", meaning: "Toàn bộ, hoàn toàn là A (Không có gì khác ngoài A).", example: "黒ずくめのファッションが流行した。\n(Thời trang toàn bộ màu đen đã thịnh hành.)" },
+      ];
+let currentIndex = 0;
+const cardElement = document.getElementById("flashcard");
+function renderCard(index) {
+const item = n1GrammarList[index];
+document.getElementById("counter").textContent = Mẫu ${index + 1} / ${n1GrammarList.length};
+document.getElementById("grammar-text").textContent = item.grammar;
+document.getElementById("usage-text").textContent = item.usage;
+document.getElementById("meaning-text").textContent = item.meaning;
+document.getElementById("example-text").innerHTML = item.example.replace(/\n/g, "
+");
+
+");
+// Lật lại mặt trước mỗi khi đổi thẻ mới
+cardElement.classList.remove("is-flipped");
+}
+function flipCard() {
+cardElement.classList.toggle("is-flipped");
+}
+function nextCard() {
+currentIndex = (currentIndex + 1) % n1GrammarList.length;
+renderCard(currentIndex);
+}
+function prevCard() {
+currentIndex = (currentIndex - 1 + n1GrammarList.length) % n1GrammarList.length;
+renderCard(currentIndex);
+}
+function nextRandomCard() {
+if (n1GrammarList.length <= 1) return;
+let randomIndex;
+do {
+randomIndex = Math.floor(Math.random() * n1GrammarList.length);
+} while (randomIndex === currentIndex);
+currentIndex = randomIndex;
+renderCard(currentIndex);
+}
+function speakExample() {
+// Tách lấy câu tiếng Nhật (dòng đầu tiên trước dấu xuống dòng \n) để đọc phát âm chuẩn
+const japaneseSentence = n1GrammarList[currentIndex].example.split("\n")[0];
+if ('speechSynthesis' in window) {
+window.speechSynthesis.cancel();
+const utterance = new SpeechSynthesisUtterance(japaneseSentence);
+utterance.lang = 'ja-JP';
+utterance.rate = 0.9; // Tốc độ đọc vừa phải để dễ nghe
+window.speechSynthesis.speak(utterance);
+} else {
+alert("Trình duyệt của bạn không hỗ trợ đọc giọng nói.");
+}
+}
+// Khởi tạo thẻ đầu tiên khi mở trang
+renderCard(currentIndex);
+  // Khởi tạo thẻ đầu tiên và kích hoạt danh sách giọng đọc cho iOS
+    window.speechSynthesis.onvoiceschanged = () => { window.speechSynthesis.getVoices(); };
+    renderCard(currentIndex);
+  </script>
+</body>
+</html>
+

@@ -515,14 +515,9 @@ alert("Trình duyệt của bạn không hỗ trợ đọc giọng nói.");
 }
 // Khởi tạo thẻ đầu tiên khi mở trang
 renderCard(currentIndex);
-
-
-
-### Các điểm mình đã tối ưu giúp bạn:
-1. **Sửa lỗi dữ liệu & hàm JS:** Thay toàn bộ các trường `kanji`, `hiragana`, `hanviet` thành `grammar`, `usage`, `meaning`, `example` và sửa lỗi lồng mảng `const vocabList = [ const n1GrammarList = [` trong code cũ của bạn.
-2. **Tối ưu đọc phát âm (`🔊 Đọc câu ví dụ`):** Vì mẫu ngữ pháp có chứa dấu gạch ngang `～` và ngoặc chú thích, hàm đọc sẽ tự động trích xuất **câu ví dụ tiếng Nhật** ở mặt sau để đọc thành câu hoàn chỉnh giúp bạn luyện nghe luôn.
-3. **Thêm nút `⬅️ Trước` / `Tiếp ➡️`:** Giúp bạn học lần lượt từ đầu đến cuối danh sách dễ dàng bên cạnh nút `🔀 Ngẫu nhiên`.
-
-<FollowUp>
-Bạn có muốn mình thêm tính năng nào cho web Flashcard này không (ví dụ: **lọc theo bài**, **đánh dấu mẫu đã thuộc**, hoặc **nạp thêm phần PDF còn lại** nếu bạn có file mới)?
-</FollowUp>
+  // Khởi tạo thẻ đầu tiên và kích hoạt danh sách giọng đọc cho iOS
+    window.speechSynthesis.onvoiceschanged = () => { window.speechSynthesis.getVoices(); };
+    renderCard(currentIndex);
+  </script>
+</body>
+</html>
